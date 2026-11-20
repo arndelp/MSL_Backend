@@ -19,6 +19,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 
 
+
 #[ORM\Entity(repositoryClass: OrderItemRepository::class)]
 #[ApiResource(
     operations: [
@@ -66,6 +67,8 @@ class OrderItem
 
     #[ORM\Column(enumType: OrderItemStatus::class)]
     private ?OrderItemStatus $status = null;
+
+
 
     /**
      * @var Collection<int, Claim>

@@ -1,0 +1,59 @@
+{% extends 'twig_heritage/template.html.twig' %}
+
+{% block title %}
+    Nouvelles demandes de remboursement
+{% endblock %}
+
+{% block body %}
+<div class="row">        
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th scope="col" >Date</th>
+                    <th scope="col" >N° de sellerPayment</th>
+                    <th scope="col" >Montant</th>
+                    <th scope="col" >Raison</th>
+                    <th scope="col" >Type</th>
+                                        
+                </tr>
+            </thead>
+            <tbody>
+        {% for refund in refunds %} 
+           <tr>
+                <td >
+                    <a href="{{ path('refund.details', {id: refund.id}) }}"
+                            class="text-decoration-none text-dark">
+                    {{ refund.createdAt | european_date}}
+                    </a>
+                </td>
+                <td >
+                    <a href="{{ path('refund.details', {id: refund.id}) }}"
+                        class="text-decoration-none text-dark">
+                        {{ refund.paymentNumber }}
+                    </a>
+                </td>
+                <td >
+                   <a href="{{ path('refund.details', {id: refund.id}) }}"
+                        class="text-decoration-none text-dark">
+                   {{ refund.amount }}
+                   </a>
+                </td>
+                <td >
+                    <a hhref="{{ path('refund.details', {id: refund.id}) }}"
+                            class="text-decoration-none text-dark">
+                    {{ refund.reason.value }}
+                    </a>
+                </td>
+                <td >
+                    <a href="{{ path('refund.details', {id: refund.id}) }}"
+                            class="text-decoration-none text-dark">
+                    {{ refund.type.value }}
+                    </a>
+                </td>
+                
+            </tr>
+        {% endfor %}
+        
+        </table>
+    </div>
+{% endblock %}

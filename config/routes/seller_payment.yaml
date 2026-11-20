@@ -1,6 +1,6 @@
 api.seller.sellerPayment.toBeShipped:
-  path: /api/seller/sellerPayment/{id}/toBeShipped
-  controller: App\SellerPayments\UI\Controller\SellerActionSellerPaymentController::itemShipped
+  path: /api/seller/sellerPayment/{id}/itemShipped
+  controller: App\SellerPayments\UI\Controller\SellerActionSellerPaymentController::setSellerPaymentShipped
   methods: [PATCH]
 
 api.setClaimMessageAsRead:
@@ -23,6 +23,11 @@ api.seller.refuse.sellerPayment:
 api.claimMessage.post:
   path: /api/claimMessage
   controller: App\SellerPayments\UI\Controller\ClaimMessageController::record
+  methods: [POST]
+
+api.refund.post:
+  path: /api/refund
+  controller: App\SellerPayments\UI\Controller\RefundController::record
   methods: [POST]
 
 
@@ -60,7 +65,7 @@ api.seller.find.sellerPayment.refund:
   methods: [GET]
 
 api.claim.sellerPayment:
-  path: /api/claim/
+  path: /api/claim/{sellerPaymentId}
   controller: App\SellerPayments\UI\Controller\ClaimController::findClaimBySellerPayment
   methods: [GET]
 
@@ -110,6 +115,54 @@ sellerPayments.details:
   path: /admin/sellerPayment/{id}
   controller: App\SellerPayments\UI\Controller\SellerPaymentController::details
   methods: [GET]
+
+refund.NewRequests:
+  path: /admin/allNewRefundRequests
+  controller: App\SellerPayments\UI\Controller\RefundController::findAllNewRefundRequests
+  methods: [GET]
+
+
+
+refund.AllConfirmed:
+  path: /admin/allRefundConfirmed
+  controller: App\SellerPayments\UI\Controller\RefundController::findAllRefundConfirmed
+  methods: [GET]
+
+refund.AllCancelled:
+  path: /admin/allRefundCancelled
+  controller: App\SellerPayments\UI\Controller\RefundController::findAllRefundCancelled
+  methods: [GET]
+
+refund.details:
+  path: /admin/refund/{id}
+  controller: App\SellerPayments\UI\Controller\RefundController::details
+  methods: [GET]
+
+
+
+refund.cancel:
+  path: /admin/refund/cancel/{id}
+  controller: App\SellerPayments\UI\Controller\RefundController::cancelRefundAndSendMessage
+  methods: [POST]
+
+refund.confirm:
+  path: /admin/refund/confirm/{id}
+  controller: App\SellerPayments\UI\Controller\RefundController::confirmRefundAndSendMessage
+  methods: [POST]
+
+refund.reminder:
+  path: /admin/refund/remind/{id}
+  controller: App\SellerPayments\UI\Controller\RefundController::refundReminder
+  methods: [POST]
+
+sellerPayment.newSend.email:
+  path: /admin/sellerPayment/newSendEmail/{id}
+  controller: App\SellerPayments\UI\Controller\SellerPaymentController::sendNewConfirmationMail
+  methods: [POST]
+
+
+
+
 
 
 

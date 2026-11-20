@@ -13,7 +13,7 @@ use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
 /**
  * @extends ServiceEntityRepository<BackUser>
  */
-class BackUserRepository extends ServiceEntityRepository implements PasswordUpgraderInterface
+class BackUserRepository extends ServiceEntityRepository implements BackUserRepositoryInterface, PasswordUpgraderInterface
 {
     public function __construct(ManagerRegistry $registry)
     {

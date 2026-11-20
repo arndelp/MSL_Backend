@@ -9,11 +9,13 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+
 final class StripeWebhookController extends AbstractController
 {
     public function __construct(
         private HandleStripeWebhook $handleStripeWebhook,
         private string $stripeWebhookSecret,
+      
     ) {
     }
 
@@ -38,9 +40,9 @@ final class StripeWebhookController extends AbstractController
 
             return new Response('Invalid signature', 400);
 
-        }       
+        }             
 
-        $this->handleStripeWebhook->execute($event);
+        $this->handleStripeWebhook->execute($event);       
 
         return new Response('OK', 200);
     }

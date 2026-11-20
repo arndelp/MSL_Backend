@@ -16,6 +16,7 @@ use App\SellerPayments\Infrastructure\Repository\ClaimRepository;
 use ApiPlatform\Metadata\Post;
 use App\SellerPayments\UI\ApiPlatform\ClaimProcessor;
 use Symfony\Component\Serializer\Annotation\Groups;
+use App\SellerPayments\Domain\Entity\Refund;
 
 #[ORM\Entity(repositoryClass: ClaimRepository::class)]
 #[ApiResource(
@@ -101,12 +102,20 @@ class Claim
     #[Groups(['claim:read', 'claim:write'])]
     private Collection $orderItems;
 
+    #[ORM\OneToMany(
+    mappedBy: 'claim',
+    targetEntity: Refund::class,
+    cascade: ['persist']
+    )]
+    private Collection $refunds;
+
     
 
     public function __construct()
     {
         $this->claimMessages = new ArrayCollection();
         $this->orderItems = new ArrayCollection();
+        $this->refunds = new ArrayCollection();
 
     }   
 
@@ -301,6 +310,36 @@ class Claim
             $urls[] = 'http://localhost:8000/uploads/images/' . $image;
         }
         return $urls;
+    }
+
+     /**
+     * @return Collection<int, Refund>
+     */
+    public function getRefunds(): Collection
+    {
+        return $this->Refunds;
+    }
+
+    public function addRefund(Refund $refund): static
+    {
+        if (!$this->refunds->contains($refund)) {
+            $this->refunds->add($refund);
+            $refund->setClaim($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRefund(Refund $refund): static
+    {
+        if ($this->refunds->removeElement($refund)) {
+            // set the owning side to null (unless already changed)
+            if ($refund->getClaim() === $this) {
+                $refund->setClaim(null);
+            }
+        }
+
+        return $this;
     }
   
 }

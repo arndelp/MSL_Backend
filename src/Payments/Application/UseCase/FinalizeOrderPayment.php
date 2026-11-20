@@ -30,6 +30,32 @@ final class FinalizeOrderPayment
         }
 
         /*
+        * Une commande annulée ne doit plus être traitée.
+        */
+        if ($order->getStatus() === OrderStatus::CANCELLED) {
+            return;
+        }
+
+        /*
+        * Si la commande est déjà payée,
+        * on ne recapture surtout pas le paiement.
+        * On retente uniquement les transferts vendeurs.
+        */
+        if ($order->getStatus() === OrderStatus::PAID) {
+
+            foreach ($order->getSellerPayments() as $payment) {
+
+                if (
+                    $payment->getStatus() === SellerPaymentStatus::CONFIRMED
+                ) {
+                    $this->paySeller->execute($payment);
+                }
+            }
+
+            return;
+        }
+
+        /*
          * Si un vendeur attend encore une réponse,
          * la commande ne peut pas encore être finalisée.
          */
@@ -37,19 +63,7 @@ final class FinalizeOrderPayment
             $this->repository->hasPendingSellerPayments($order)
         ) {
             return;
-        }
-
-        /*
-         * Protection contre une double finalisation.
-         */
-        if (
-            $order->getStatus() === OrderStatus::PAID ||
-            $order->getStatus() === OrderStatus::CANCELLED            
-        ) {           
-            return;
-        }
-
-       
+        }     
             
 
         $paymentIntentId = $order->getStripePaymentIntentId();
@@ -132,6 +146,8 @@ final class FinalizeOrderPayment
             )
         );
 
+         $this->entityManager->flush();
+
         /*
          * Maintenant que le paiement est capturé,
          * on transfère l'argent aux vendeurs confirmés.
@@ -143,7 +159,10 @@ final class FinalizeOrderPayment
                 SellerPaymentStatus::CONFIRMED
             ) {
                 $payment->setCapturedAt(
-                    new \DateTimeImmutable('Europe/Paris')
+                    new \DateTimeImmutable(
+                        'now',
+                        new \DateTimeZone('Europe/Paris')
+                    )
                 );
 
                 $this->paySeller->execute($payment);   
@@ -152,6 +171,6 @@ final class FinalizeOrderPayment
             } 
         }
 
-        $this->entityManager->flush();
+       
     }
 }

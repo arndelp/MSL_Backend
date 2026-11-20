@@ -85,22 +85,30 @@ final class SellerActionSellerPaymentController
     }
 
 // Marquer un élément de commande comme expédié (par le vendeur)
-    public function itemShipped(int $id): Response
+    public function setSellerPaymentShipped(string $id): JsonResponse
     {
-        $user = $this->security->getUser();
+        $seller = $this->security->getUser();
 
-        if (!$user instanceof User) {
-            return new JsonResponse([
-                'success' => false,
-                'message' => 'Utilisateur non authentifié'
-            ], 401);
+         if (!$seller instanceof User) {
+            return new JsonResponse(['error' => 'Utilisateur non authentifié'], 401);
         }
 
-        $this->toBeShipped->execute($id);
+         try {
+            $this->toBeShipped->execute($id);
 
-        return new JsonResponse([
-            'success' => true,
-            'message' => 'Élément de commande expédié.'
-        ]);
+            return new JsonResponse([
+                'success' => 'Commande mise à jour avec succès'
+            ], 200);
+
+        } catch (\InvalidArgumentException $e) {
+            return new JsonResponse([
+                'error' => $e->getMessage()
+            ], 404);
+
+        } catch (\Throwable $e) {
+            return new JsonResponse([
+                'error' => 'Mise à jour de la commande impossible, veuillez nous contacter',
+            ], 500);
+        }
     }
 }

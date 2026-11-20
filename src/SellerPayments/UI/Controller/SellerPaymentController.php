@@ -8,6 +8,7 @@ use App\SellerPayments\Application\UseCase\FindSPBySellerAndStatusConfirmed;
 use App\SellerPayments\Application\UseCase\FindSPBySellerAndStatusWaitingConfirmation;
 use App\SellerPayments\Application\UseCase\FindSPByBuyerAndStatusDelivered;
 use App\Users\Domain\Entity\User;
+use App\BackUsers\Domain\Entity\BackUser;
 use App\SellerPayments\Domain\Repository\SellerPaymentRepositoryInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -16,6 +17,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\SellerPayments\Application\UseCase\GetSellerPayment;
 use App\SellerPayments\Application\UseCase\FindSPById;
+use App\SellerPayments\Application\UseCase\ToBeShipped;
+use App\SellerPayments\Application\UseCase\NewSendConfirmationMail;
 
 
 final class SellerPaymentController extends AbstractController
@@ -28,7 +31,10 @@ final class SellerPaymentController extends AbstractController
         private FindSPBySellerAndStatusWaitingConfirmation $findSPByStatusandSellerWaitingConfirmation,
         private GetSellerPayment $getSellerPayment,
         private FindSPByBuyerAndStatusDelivered $findSPByBuyerAndStatusDelivered,
-        private FindSPById $findSPById
+        private FindSPById $findSPById,
+        private ToBeShipped $toBeShipped,
+        private NewSendConfirmationMail $newSendConfirmationMail,
+
     ) {}
 
     public function findSellerPaymentBySellerWaitingConfirmation(): JsonResponse
@@ -144,6 +150,12 @@ final class SellerPaymentController extends AbstractController
 
     public function details(GetSellerPayment $getSellerPayment, int $id): Response
     {
+        $user = $this->security->getUser();
+
+        if (!$user instanceof BackUser) {
+            return new JsonResponse(['error' => 'Utilisateur non authentifié'], 401);
+        }
+
         $sellerPayment = $getSellerPayment->execute($id);
 
         if(!$sellerPayment) {
@@ -169,6 +181,29 @@ final class SellerPaymentController extends AbstractController
 
         return $this->json($data);
     }   
+
+    public function sendNewConfirmationMail(GetSellerPayment $getSellerPayment, string $id): Response
+    {
+        $user = $this->security->getUser();
+
+        if (!$user instanceof BackUser) {
+            return new JsonResponse(['error' => 'Utilisateur non authentifié'], 401);
+        }
+
+        $sellerPayment = $getSellerPayment->execute($id);
+
+        if(!$sellerPayment) {
+            $this->addFlash(type: 'error', message: 'Aucun paiement vendeur trouvé');
+            return $this->redirectToRoute('orders.list.alls');
+        }
+
+        $newMail = $this->newSendConfirmationMail->execute($sellerPayment);
+
+        $this->addFlash(type: 'success', message: 'email(s) envoyé(s) avec succès');
+
+        return $this->redirectToRoute('orders.list.alls');
+
+    }
     
-    
+   
 }

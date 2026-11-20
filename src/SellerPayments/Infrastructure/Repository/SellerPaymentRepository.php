@@ -23,6 +23,8 @@ class SellerPaymentRepository extends  ServiceEntityRepository implements Seller
        
     }
 
+    
+
     public function findBySellerAndStatusWSC(User $seller): array
     {
         return       
@@ -96,6 +98,7 @@ class SellerPaymentRepository extends  ServiceEntityRepository implements Seller
 
     public function findById(int $id): ?SellerPayment
     {
+   
         return $this->find($id);
     }
 

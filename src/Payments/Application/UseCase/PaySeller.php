@@ -2,35 +2,34 @@
 
 namespace App\Payments\Application\UseCase;
 
-use App\Enum\PayoutStatus;
 use App\Payments\Domain\Payment\StripeConnectGatewayInterface;
 use App\SellerPayments\Domain\Entity\SellerPayment;
 use Doctrine\ORM\EntityManagerInterface;
+use App\SellerPayments\Domain\Repository\RefundRepositoryInterface;
 
 final class PaySeller
 {
     public function __construct(
         private StripeConnectGatewayInterface $stripeConnectGateway,
-        private EntityManagerInterface $entityManager
+        private EntityManagerInterface $entityManager,
+        private RefundRepositoryInterface $refundRepository
     ) {
     }
 
     public function execute(SellerPayment $sellerPayment): void
     {
-        if ($sellerPayment->getPayoutStatus() === PayoutStatus::PAID) {
+        // Un transfert existe déjà
+        if ($sellerPayment->getStripeTransferId()) {
             return;
         }
 
         $seller = $sellerPayment->getSeller();
 
         if (!$seller) {
-            throw new \RuntimeException(
-                'Vendeur introuvable.'
-            );
+            throw new \RuntimeException('Vendeur introuvable.');
         }
 
-        $stripeConnectAccountId =
-            $seller->getStripeConnectAccountId();
+        $stripeConnectAccountId = $seller->getStripeConnectAccountId();
 
         if (!$stripeConnectAccountId) {
             throw new \RuntimeException(
@@ -41,13 +40,10 @@ final class PaySeller
         $order = $sellerPayment->getOrder();
 
         if (!$order) {
-            throw new \RuntimeException(
-                'Commande introuvable.'
-            );
+            throw new \RuntimeException('Commande introuvable.');
         }
 
-        $paymentIntentId =
-            $order->getStripePaymentIntentId();
+        $paymentIntentId = $order->getStripePaymentIntentId();
 
         if (!$paymentIntentId) {
             throw new \RuntimeException(
@@ -55,37 +51,72 @@ final class PaySeller
             );
         }
 
-        $amount = (int) $sellerPayment->getSellerAmount();
+        /*
+         * Récupération du montant fixé lors d'une éventuelle
+         * tentative précédente.
+         */
+        if ($sellerPayment->getTransferAmount() !== null) {
 
-        if ($amount <= 0) {
+            $amount = (int) $sellerPayment->getTransferAmount();
+
+        } else {
+
+            // Montant initial prévu pour le vendeur
+            $initialAmount = (int) $sellerPayment->getSellerAmount();
+
+            // Remboursements déjà effectués à la charge du vendeur
+            // avant la création du transfert.
+            $alreadyRefunded = $this->refundRepository
+                ->getTotalSellerRefundedBeforeTransfer($sellerPayment);
+
+            // Montant réellement transférable
+            $amount = $initialAmount - $alreadyRefunded;
+
+            if ($amount < 0) {
+                throw new \RuntimeException(
+                    'Les remboursements dépassent le montant prévu pour le vendeur.'
+                );
+            }
+
+            // On fixe définitivement le montant avant l'appel Stripe.
+            $sellerPayment->setTransferAmount((string) $amount);
+
+            $sellerPayment->setUpdatedAt(
+                new \DateTimeImmutable(
+                    'now',
+                    new \DateTimeZone('Europe/Paris')
+                )
+            );
+
+            // Enregistrement préalable pour sécuriser les nouvelles tentatives.
+            $this->entityManager->flush();
+        }
+
+        // Aucun transfert nécessaire.
+        if ($amount === 0) {
+            return;
+        }
+
+        if ($amount < 0) {
             throw new \RuntimeException(
-                'Le montant à transférer au vendeur est invalide.'
+                'Le montant du transfert ne peut pas être négatif.'
             );
         }
 
         try {
 
-            $sellerPayment->setPayoutStatus(
-                PayoutStatus::SCHEDULED
+            $transferId = $this->stripeConnectGateway->createTransfer(
+                $amount,
+                $sellerPayment->getCurrency() ?? 'EUR',
+                $stripeConnectAccountId,
+                $paymentIntentId,
+                'seller_payment_' . $sellerPayment->getId() . '_transfer_v1'
             );
 
-            $this->entityManager->flush();
+            // Enregistrement du transfert réellement effectué.
+            $sellerPayment->setStripeTransferId($transferId);
 
-            $transferId =
-                $this->stripeConnectGateway->createTransfer(
-                    $amount,
-                    $sellerPayment->getCurrency() ?? 'EUR',
-                    $stripeConnectAccountId,
-                    $paymentIntentId
-                );
-
-            $sellerPayment->setStripeTransferId(
-                $transferId
-            );
-
-            $sellerPayment->setPayoutStatus(
-                PayoutStatus::PAID
-            );
+            $sellerPayment->setTransferredAmount((string) $amount);
 
             $sellerPayment->setPaidToSellerAt(
                 new \DateTimeImmutable(
@@ -104,10 +135,6 @@ final class PaySeller
             $this->entityManager->flush();
 
         } catch (\Throwable $e) {
-
-            $sellerPayment->setPayoutStatus(
-                PayoutStatus::FAILED
-            );
 
             $sellerPayment->setUpdatedAt(
                 new \DateTimeImmutable(

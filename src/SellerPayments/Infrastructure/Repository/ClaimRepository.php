@@ -52,4 +52,6 @@ class ClaimRepository extends ServiceEntityRepository implements ClaimRepository
             ->getResult();
     }
 
+    
+
 }

@@ -84,6 +84,7 @@ security:
         - { path: ^/api/claimMessages/\d+$, roles: IS_AUTHENTICATED_FULLY, methods: [GET]}
         - { path: ^/api/allClaims, roles: IS_AUTHENTICATED_FULLY, methods: [GET]}
         - { path: ^/api/seller/findSellerPayment, roles: IS_AUTHENTICATED_FULLY, methods: [GET]}
+        - { path: ^/api/claim/\d+$, roles: IS_AUTHENTICATED_FULLY, methods: [GET]}
        
 
         - { path: ^/api/deleteBook/\d+$, roles: IS_AUTHENTICATED_FULLY, methods: [DELETE]}
@@ -102,3 +103,4 @@ security:
 
         # Accès restreint (backend)
         - { path: ^/admin, roles: ROLE_ADMIN, methods: [GET, POST, PUT, DELETE, PATCH] }
+        

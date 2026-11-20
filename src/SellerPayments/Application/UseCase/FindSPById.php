@@ -20,11 +20,14 @@ final class FindSPById
 
         $data = [
             'id' => $SP->getId(),
+            'subtotalAmount' => $SP->getSubtotalAmount(),
             'orderItems' => $SP->getOrderItems()
                 ->map(fn($orderItem) => [
                     'id' => $orderItem->getId(),
                     'title' => $orderItem->getBookTitle()
                         ?? $orderItem->getBook()?->getTitle(),
+                    'quantity' => $orderItem->getQuantity(),
+                    'price' => $orderItem->getUnitPrice(),
                 ])
                 ->toArray(),
             ];

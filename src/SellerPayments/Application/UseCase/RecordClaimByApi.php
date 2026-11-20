@@ -19,8 +19,7 @@ final class RecordClaimByApi
         private SellerPaymentRepositoryInterface $sellerPaymentRepository,
         private Security $security,
         private OrderItemRepositoryInterface $orderItemRepository,
-    ) {
-    }
+    ) {}
 
     public function execute(ClaimDTO $dto)
     {

@@ -101,16 +101,30 @@
 
                 <!-- Bouton Acceptation / refus à droite -->
                 {% if sellerPayment.status.value == 'WAITING_SELLER_CONFIRMATION' %}
+
+                    
+               
                     <div class="row">
+                         
                         <div class="col-md-12 f-flex flex-col">
-                            <div class="d-flex justify-content-end mt-2">
+                            <form method="POST" action="{{ path('sellerPayment.newSend.email', {id: sellerPayment.id}) }}">
+                                <button type="submit" class="btn btn-danger">
+                                    Renvoyer l' email de confirmation
+                                </button>
+                            </form>
+                        <!-- NON FONCTIONNEL
+                            <div class="d-flex justify-content-start mt-2">
                                 <button class="btn btn-primary" id="acceptationVendeur" data-toggle="modal" data-target="#acceptModal">Acceptation vendeur</button>
+                                
                             </div>
-                            <div class="d-flex justify-content-end mt-4">
+                            <div class="d-flex justify-content-start mt-4">
                                 <button class="btn btn-danger" style="color:white; margin-top:1em; " id="refusVendeur" data-toggle="modal" data-target="#refuseModal">Refus vendeur</button>
                             </div>
+                        -->
                         </div>
+                         
                     </div>
+                   
                 {% endif %}
             </div>
         </div>
@@ -120,6 +134,8 @@
         </div>
 
 <!-- Modals-->
+
+
 
 <!-- Acceptation Modal -->
 <div class="modal fade" id="acceptModal" tabindex="-1" role="dialog" aria-labelledby="acceptModalLabel" aria-hidden="true">
@@ -158,6 +174,7 @@
             <div class="modal-footer">
                 <button class="btn btn-secondary" type="button" data-dismiss="modal">Retour</button>
                 <button class="btn btn-danger" type="button" id="confirmRefund">Refuser pour le vendeur</button>
+                
             </div>
         </div>
     </div>

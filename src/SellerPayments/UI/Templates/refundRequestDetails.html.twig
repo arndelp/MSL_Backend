@@ -1,0 +1,306 @@
+{% extends 'twig_heritage/template.html.twig' %}
+
+{% block title %}
+    {{ refund.paymentNumber }} - Détails
+{% endblock %}
+
+{% block body %}
+         <a href="{{ path('refund.NewRequests') }}" class="card-link" id="retour" >Retour</a>
+
+        <div class="card border-dark rounded p-3" style="width: 100%;">
+            <div class="card-body">
+                <h1>{{ refund.paymentNumber }} - Détails</h1>
+               
+               <div class="table-responsive ">
+                    <table class="table table-bordered table-striped align-middle">
+
+                        <tbody>
+                            <tr class="table-light">
+                                <th colspan="2" class="text-lg text-dark">Informations du remboursement</th>
+                            </tr>
+                            <tr>
+                                <th>Date de demande</th>
+                                <td>{{ refund.createdAt | european_date }}</td>
+                            </tr>
+                            <tr>
+                                <th>Montant demandé à rembourser</th>
+                                <td class="text-danger fw-bold">
+                                    {{ refund.amount | centimes_to_euros }} {{ refund.sellerPayment.currency }}
+                                </td>
+                            </tr>
+
+                            <tr class="table-light">
+                                <th colspan="2" class="text-lg text-dark">Détails financiers de la commande</th>
+                            </tr>
+                            <tr>
+                                <th>Montant total de la commande (hors livraison)</th>
+                                <td>
+                                    {{ refund.sellerPayment.totalAmount | centimes_to_euros }} {{ refund.sellerPayment.currency }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Part vendeur</th>
+                                <td>
+                                    {{ refund.sellerPayment.sellerAmount | centimes_to_euros }} {{ refund.sellerPayment.currency }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Commission plateforme</th>
+                                <td>
+                                    {{ refund.sellerPayment.platformFee | centimes_to_euros }} {{ refund.sellerPayment.currency }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Frais de livraison</th>
+                                <td>
+                                    {{ refund.sellerPayment.shippingAmount | centimes_to_euros }} {{ refund.sellerPayment.currency }}
+                                </td>
+                            </tr>
+
+                            <tr class="table-light">
+                                <th colspan="2" class="text-lg text-dark">Informations du vendeur</th>
+                            </tr>
+                            <tr>
+                                <th>Nom</th>
+                                <td>
+                                    {{ refund.sellerPayment.seller.firstname }}
+                                    {{ refund.sellerPayment.seller.lastname }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Email</th>
+                                <td>{{ refund.sellerPayment.seller.email }}</td>
+                            </tr>
+                            <tr>
+                                <th>Stripe Connect Account ID</th>
+                                <td>{{ refund.sellerPayment.seller.stripeConnectAccountId }}</td>
+                            </tr>
+
+                            {% if refund.sellerPayment.seller.sellerType %}
+                                <tr>
+                                    <th>Type de vendeur</th>
+                                    <td>{{ refund.sellerPayment.seller.sellerType.value }}</td>
+                                </tr>
+                            {% endif %}
+
+                            {% if refund.sellerPayment.seller.siret %}
+                                <tr>
+                                    <th>SIRET</th>
+                                    <td>{{ refund.sellerPayment.seller.siret }}</td>
+                                </tr>
+                            {% endif %}
+
+                            <tr class="table-light">
+                                <th colspan="2" class="text-lg text-dark">Informations de livraison</th>
+                            </tr>
+                            <tr>
+                                <th>Transporteur </th>
+                                <td>{{ refund.sellerPayment.carrierName  }}</td>
+                            </tr>
+                            <tr>
+                                <th>Service </th>
+                                <td>{{ refund.sellerPayment.carrierService  }}</td>
+                            </tr>
+                            <tr>
+                                <th>Date de livraison estimée</th>
+                                <td>{{ refund.sellerPayment.estimatedShippingDate | european_date }}</td>
+                            </tr>
+                            <tr>
+                                <th>Date de livraison </th>
+                                <td>{{ refund.sellerPayment.deliveredAt | european_date }}</td>
+                            </tr>
+                            <tr>
+                                <th>Fin du délai de rétractation</th>
+                                <td>{{ refund.sellerPayment.endCoolingOffPeriodAt | european_date }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+               
+
+                <a href="#" id="openBtn" class="filter-toggle" >
+                    <p>Echanges vendeur / client +</p>
+                </a>
+                <a href="#" id="closeBtn" class="filter-toggle" style="display: none;">
+                    <p>Echanges vendeur / client -</p>
+                </a>
+               
+                <div id="filter">
+                    {% for claim in refund.sellerPayment.claims %}
+                        {% for claimMessage in claim.claimMessages %}
+                            <p class="card-text">
+                                {{ claimMessage.createdAt | european_date }}
+                                {% if claimMessage.author %}
+                                    {{ claimMessage.author.email }}
+                                {% elseif claimMessage.backAuthor %}
+                                    {{ claimMessage.backAuthor.email }}
+                                {% else %}
+                                    Monsalondulivre.fr
+                                {% endif %}
+
+                                {{ claimMessage.message }}
+                            </p>
+                        {% endfor %}
+                    {%  endfor %}
+                </div>
+               
+
+            {%  if refund.status.value === "CREATED" %}
+
+                {% if refund.totalRefundAmount %}                    
+                   
+                        {%  for refund in refund.sellerPayment.refunds %}
+                           <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle">
+
+                                    <tbody>
+                                        <tr class="table-light">
+                                            <th colspan="2" class="text-lg text-danger">Remboursements déjà effectués</th>
+                                        </tr>
+                                        <tr>
+                                            <th>Montant:</th>
+                                            <td>{{ refund.totalRefundAmount ?? 0 | centimes_to_euros }} {{ refund.sellerPayment.currency }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Part Vendeur:</th>
+                                            <td class="fw-bold">
+                                                {{  refund.sellerRefundAmount ?? 0 | centimes_to_euros }} {{ refund.sellerPayment.currency }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Contribution supplémentaire plateforme: </th>
+                                            <td class="text-danger fw-bold">
+                                                {{ refund.platformContribution ?? 0 | centimes_to_euros }} {{ refund.sellerPayment.currency }}
+                                            </td>
+                                        </tr>
+
+                                        
+                                    </tbody>
+                                </table>
+                            </div>
+                          
+                        {% endfor %}
+                {% endif %}
+
+ <!-- Refus de la demande -->
+            
+                <div class="border border-xl mt-5 border-dark rounded p-3">
+                    <p class="font-weight-bold text-lg text-dark ml-2">Rejeter la demande</p>
+                    <form method="post" action="{{ path('refund.cancel', {id: refund.id}) }}" class="mt-3 w-100 min-width: 0; ">
+
+                        <input type="hidden" name="_token"
+                            value="{{ csrf_token('cancel_refund_' ~ refund.id) }}">
+
+                        <textarea
+                            name="message"
+                            id="message"
+                            class="form-control mb-3 "
+                            rows="3"
+                            placeholder="Envoyer un message..."
+                            style="max-width: 100%;"
+                        ></textarea>
+
+                        <div class="d-flex flex-wrap justify-content-end gap-2 ">
+
+                            <button
+                                type="submit"
+                                name="action"
+                                value="reject"
+                                id="answerAndReject"
+                                class="btn btn-danger btn-sm ml-2 mb-2 mr-2"
+                            >
+                                Envoyer et rejeter
+                            </button>
+
+                            <button
+                                type="submit"
+                                name="action"
+                                value="message"
+                                id="answer"
+                                class="btn btn-primary btn-sm ml-2 mb-2 mr-2"
+                            >
+                                Envoyer
+                            </button>
+                        </div>
+                    </form>                      
+                </div>
+
+                <!--Formulaire de remboursement-->
+                <div class="border border-xl mt-5 border-dark rounded p-3">
+                    <p class="font-weight-bold text-lg text-dark ml-2">Faire un remboursement</p>
+                    <form method="post" action="{{ path('refund.confirm', {id: refund.id}) }}" class="mt-3 w-100 min-width: 0; ">
+
+                        <input type="hidden" name="_token"
+                            value="{{ csrf_token('accept_refund_' ~ refund.id) }}">
+
+                        <label>Montant du remboursement (Vendeur) <span class="text-danger">en centimes ! </span></label>
+                        <input type="number" name="sellerAmount" id="sellerAmount" class="form-control mb-5 mt-1" value="{{ refund.sellerRefundAmount }}"  />
+
+                        <label>Contribution de la plateform MSL <span class="text-danger">en centimes ! </span></label>
+                        <input type="number" name="contributionPlatform" id="contributionPlatform" class="form-control mb-5 mt-1" value="{{ refund.platformContribution }}"  />
+
+                        <textarea
+                            name="messageRefund"
+                            id="messageRefund"
+                            class="form-control mb-3 "
+                            rows="3"
+                            placeholder="Envoyer un message..."
+                            style="max-width: 100%;"
+                        ></textarea>
+
+                        <div class="d-flex flex-wrap justify-content-end gap-2 ">
+
+                            <button
+                                type="submit"
+                                name="actionRefund"
+                                value="confirm"
+                                id="answerAndRefund"
+                                class="btn btn-warnig btn-sm ml-2 mb-2 mr-2"
+                            >
+                                Envoyer et rembourser
+                            </button>
+
+                            <button
+                                type="submit"
+                                name="actionRefund"
+                                value="messageRefund"
+                                id="answer"
+                                class="btn btn-primary btn-sm ml-2 mb-2 mr-2"
+                            >
+                                Envoyer
+                            </button>
+
+                        </div>
+
+                    </form>
+                      {% endif %}
+
+                    
+                       
+                       
+                       {%  if refund.status.value === "CONFIRMED" or refund.status.value === "CANCELLED" or refund.status.value === "SUCCEEDED" %}
+                            <div>
+                                <h2 className="text-danger"> NE PAS UTILISER LE RAPPEL POUR EFFECTUER UN DEUXI7ME REMBOURSEMENT</h2>
+                            <form action="{{ path('refund.reminder', {id: refund.id}) }}"
+                                method="POST"
+                                class="d-inline">
+
+                                <input type="hidden" name="_token"
+                                    value="{{ csrf_token('refund_reminder_' ~ refund.id) }}">
+
+                                <button type="submit" class="btn btn-danger">
+                                    Rappeler la demande
+                                </button>
+                            </form>
+                        </div>
+
+                       {% endif %} 
+                </div>
+                
+            <a href="{{ path('refund.NewRequests') }}" class="card-link" id="retour" >Retour</a>
+
+            </div>
+        </div>
+       
+    
+{% endblock %}

@@ -115,6 +115,12 @@ class SellerPayment
     #[ORM\Column(length: 10)]
     private ?string $currency = null;
 
+    #[ORM\Column(type: Types::BIGINT, nullable: true)]
+    private ?string $transferAmount = null;
+
+    #[ORM\Column(type: Types::BIGINT, nullable: true)]
+    private ?string $transferredAmount = null;
+
     /*
      |--------------------------------------------------------------------------
      | Stripe
@@ -211,6 +217,12 @@ class SellerPayment
     #[ORM\OneToMany(targetEntity: Claim::class, mappedBy: 'sellerPayment')]
     private Collection $claims;
 
+    /**
+     * @var Collection<int, Refund>
+     */
+    #[ORM\OneToMany(targetEntity: Refund::class, mappedBy: 'sellerPayment')]
+    private Collection $refunds;
+
   
     
    
@@ -226,6 +238,7 @@ class SellerPayment
         $this->currency = 'EUR';
         $this->orderItems = new ArrayCollection();
         $this->claims = new ArrayCollection();
+        $this->refunds = new ArrayCollection();
         
     }
 
@@ -352,6 +365,30 @@ class SellerPayment
     public function setSellerAmount(?string $seller_amount): self
     {
         $this->seller_amount = $seller_amount;
+        return $this;
+    }
+
+    public function getTransferAmount(): ?string
+    {
+        return $this->transferAmount;
+    }
+
+    public function setTransferAmount(?string $transferAmount): static
+    {
+        $this->transferAmount = $transferAmount;
+
+        return $this;
+    }
+
+    public function getTransferredAmount(): ?string
+    {
+        return $this->transferredAmount;
+    }
+
+    public function setTransferredAmount(?string $transferredAmount): static
+    {
+        $this->transferredAmount = $transferredAmount;
+
         return $this;
     }
 
@@ -687,10 +724,34 @@ class SellerPayment
     }
 
    
+        /**
+     * @return Collection<int, Refund>
+     */
+    public function getRefunds(): Collection
+    {
+        return $this->refunds;
+    }
 
-    
+    public function addRefund(Refund $refund): static
+    {
+        if (!$this->refunds->contains($refund)) {
+            $this->refunds->add($refund);
+            $refund->setSellerPayment($this);
+        }
 
-    
+        return $this;
+    }
+
+    public function removeRefund(Refund $refund): static
+    {
+        if ($this->refunds->removeElement($refund)) {
+            if ($refund->getSellerPayment() === $this) {
+                $refund->setSellerPayment(null);
+            }
+        }
+
+        return $this;
+    }   
 
     
 }

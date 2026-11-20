@@ -6,8 +6,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 final class ClaimMessageDTO
 {
-    #[Assert\NotBlank(message: 'Veuilez renseigner votre message.')]
-    public ?string $message = null;   
+    #[Assert\NotBlank(message: 'Veuillez renseigner votre message.')]
+    public ?string $message = null;
 
-    public int $claimId;
+    public ?int $claimId = null;
 }

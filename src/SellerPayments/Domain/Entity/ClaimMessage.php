@@ -8,6 +8,7 @@ use App\SellerPayments\Domain\Entity\Claim;
 use App\Users\Domain\Entity\User;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use App\BackUsers\Domain\Entity\BackUser;
 
 #[ORM\Entity(repositoryClass: ClaimMessageRepository::class)]
 #[ApiResource]
@@ -22,8 +23,12 @@ class ClaimMessage
     private ?Claim $claim = null;
 
     #[ORM\ManyToOne(inversedBy: 'claimMessages')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?User $author = null;
+
+    #[ORM\ManyToOne(inversedBy: 'claimMessages')]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?BackUser $backAuthor = null;
 
     #[ORM\Column(type: Types::TEXT)]
     private ?string $message = null;
@@ -59,6 +64,18 @@ class ClaimMessage
     public function setAuthor(?User $author): static
     {
         $this->author = $author;
+
+        return $this;
+    }
+
+    public function getBackAuthor(): ?BackUser
+    {
+        return $this->backAuthor;
+    }
+
+    public function setBackAuthor(?BackUser $backAuthor): static
+    {
+        $this->backAuthor = $backAuthor;
 
         return $this;
     }
