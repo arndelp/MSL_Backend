@@ -1,0 +1,4 @@
+boxtal_test_auth:
+    path: /boxtal/testAuth
+    controller: App\Shippings\UI\Controller\BoxtalTestAuthController::testAuthBoxtal
+    methods: [POST, GET]

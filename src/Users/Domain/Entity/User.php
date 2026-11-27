@@ -108,6 +108,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private bool $isVerified = false;
 
+    #[ORM\Column]
+    private bool $colissimoEnabled = true;
+
+    #[ORM\Column]
+    private bool $mondialRelayEnabled = true;
+
+
+
+
+
+
+
+
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: Book::class)] // un utilisateur peut être l'auteur de plusieurs livres, mais un livre n'a qu'un seul auteur
     private Collection $books;   
 
@@ -365,6 +378,35 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
+
+    public function getColissimoEnabled(): bool
+    {
+        return $this->colissimoEnabled;
+    }
+
+    public function setColissimoEnabled(bool $colissimoEnabled): static
+    {
+        $this->colissimoEnabled = $colissimoEnabled;
+
+        return $this;
+    }
+
+    public function getMondialRelayEnabled(): bool
+    {
+        return $this->mondialRelayEnabled;
+    }
+
+    public function setMondialRelayEnabled(bool $mondialRelayEnabled): static
+    {
+        $this->mondialRelayEnabled = $mondialRelayEnabled;
+
+        return $this;
+    }
+
+
+
+
+
 
     /**
      * @return Collection<int, Book> // retourne les livres écrits par cet utilisateur (OneToMany)

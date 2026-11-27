@@ -10,6 +10,8 @@ api_platform:
             - '%kernel.project_dir%/src/AuthorProfiles/Domain/Entity/'
             - '%kernel.project_dir%/src/Orders/Domain/Entity/'
             - '%kernel.project_dir%/src/SellerPayments/Domain/Entity/'
+            - '%kernel.project_dir%/src/Shippings/Domain/Entity/'
+            
     formats:        
         json: ['application/json']   
         jsonld: ['application/ld+json']     

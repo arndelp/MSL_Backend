@@ -79,10 +79,12 @@
                                             <a href="{{ path('sellerPayments.details', {id: sellerPayment.id}) }}" class="text-decoration-none text-dark">
                                             {{ sellerPayment.status.value }}
                                         </td>
+                                        {% if not sellerPayment.shipment is null %}
                                         <td>
                                             <a href="{{ path('sellerPayments.details', {id: sellerPayment.id}) }}" class="text-decoration-none text-dark">
-                                            {{ sellerPayment.shippingStatus.value }}
+                                            {{ sellerPayment.shipment.shippingStatus.value }}
                                         </td>
+                                        {% endif %}
 
                                     </tr>
                                     

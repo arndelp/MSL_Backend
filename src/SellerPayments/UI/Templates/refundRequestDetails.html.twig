@@ -93,14 +93,12 @@
                             <tr class="table-light">
                                 <th colspan="2" class="text-lg text-dark">Informations de livraison</th>
                             </tr>
+                            {% if refund.sellerPayment.shipment %}
                             <tr>
                                 <th>Transporteur </th>
-                                <td>{{ refund.sellerPayment.carrierName  }}</td>
+                                <td>{{ refund.sellerPayment.shipment.carrier }}</td>
                             </tr>
-                            <tr>
-                                <th>Service </th>
-                                <td>{{ refund.sellerPayment.carrierService  }}</td>
-                            </tr>
+                           {%  endif %}
                             <tr>
                                 <th>Date de livraison estimée</th>
                                 <td>{{ refund.sellerPayment.estimatedShippingDate | european_date }}</td>

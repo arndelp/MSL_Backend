@@ -22,6 +22,8 @@ public function toEntity(CreateUserDTO $dto): User
         : null
 );
     $user->setSiret($dto->siret);
+    $user->setColissimoEnabled($dto->colissimoEnabled);
+    $user->setMondialRelayEnabled($dto->mondialRelayEnabled);
     
     
     
@@ -41,6 +43,8 @@ public function toDTO(User $user): CreateUserDTO
     $dto->type = $user->getType();
     $dto->sellerType = $user->getSellerType()?->value;
     $dto->siret = $user->getSiret();
+    $dto->colissimoEnabled = $user->getColissimoEnabled();
+    $dto->mondialRelayEnabled = $user->getMondialRelayEnabled();
    
     
 

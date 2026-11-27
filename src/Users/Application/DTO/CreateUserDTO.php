@@ -18,8 +18,7 @@ final class CreateUserDTO
     
     #[Assert\NotBlank(message: "L'email est obligatoire.")]
     #[Assert\Email(message: "L'email n'est pas valide.")]
-    #[Assert\Length(max: 50)]
-    #
+    #[Assert\Length(max: 50)]    
     public ?string $email = null;
 
     #[Assert\NotBlank(message: "Le mot de passe est obligatoire.")]
@@ -27,6 +26,10 @@ final class CreateUserDTO
     public ?string $password = null;    
 
     public ?string $sellerType = null; // "INDIVIDUAL" ou "PROFESSIONAL"
+
+    public ?bool $colissimoEnabled = null; // true ou false
+
+    public ?bool $mondialRelayEnabled = null;
 
     #[Assert\When(
     expression: 'this.sellerType == "PROFESSIONAL"',
@@ -52,6 +55,8 @@ final class CreateUserDTO
         string $type,
         string $sellerType = null,
         string $siret = null,
+        bool $colissimoEnabled = null,
+        bool $mondialRelayEnabled = null,
        
     ) {        
         $this->firstname = $firstname;
@@ -61,6 +66,8 @@ final class CreateUserDTO
         $this->type = $type;
         $this->sellerType = $sellerType;
         $this->siret = $siret;
+        $this->colissimoEnabled = $colissimoEnabled;
+        $this->mondialRelayEnabled = $mondialRelayEnabled;
        
     }
 }

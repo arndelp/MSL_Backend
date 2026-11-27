@@ -82,7 +82,13 @@ services:
         tags: ['controller.service_arguments']
   
 
-   
+   # BOXTAL
+
+    App\Shippings\Infrastructure\Boxtal\BoxtalAuthenticator:
+        arguments:
+            $accessKey: '%env(BOXTAL_ACCESS_KEY)%'
+            $secretKey: '%env(BOXTAL_SECRET_KEY)%'
+            $authUrl: '%env(BOXTAL_AUTH_URL)%'
    
 
 

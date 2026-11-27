@@ -34,8 +34,7 @@
                     {% endif %}
                     {% if sellerPayment.sellerConfirmedAt  %}
                         <p class="card-text"><span style="font-weight: bold">Confirmation vendeur:</span> {{ sellerPayment.sellerConfirmedAt | european_date }}</p>
-                        {% if sellerPayment.stripeTransferId %}
-                            <p class="card-text"><span style="font-weight: bold">Status Paiement:</span> {{ sellerPayment.payoutStatus.value }}</p>                       
+                        {% if sellerPayment.stripeTransferId %}                                                  
                             <p class="card-text"><span style="font-weight: bold">Stripe Transfert ID:</span> {{ sellerPayment.stripeTransferId }}</p>                        
                             <p class="card-text"><span style="font-weight: bold">Paiement vendeur:</span> {{ sellerPayment.paidToSellerAt | european_date }} </p>                           
                         {% endif %}
@@ -46,19 +45,19 @@
                     {% endif %}
                     
                 </div>
-                <div style="border: 1px solid black; padding:1em; margin:1em;">
-                    <p class="card-text" style="font-weight: bold">Livraison</p>
-                    <p class="card-text"><span style="font-weight: bold">Status:</span> {{ sellerPayment.shippingStatus.value  }}</p>
-                    {% if not sellerPayment.carrierName is null %}
-                        <p class="card-text"><span style="font-weight: bold">Transporteur:</span> {{ sellerPayment.carrierName   }}</p>
-                        <p class="card-text"><span style="font-weight: bold">Service:</span> {{ sellerPayment.carrierService   }}</p>
-                        <p class="card-text"><span style="font-weight: bold">Tracking Number:</span> {{ sellerPayment.trackingNumber   }}</p>
-                        <p class="card-text"><span style="font-weight: bold">Shipping Label ID:</span> {{ sellerPayment.shippingLabelId   }}</p>
+                
+                    {% if not sellerPayment.shipment is null %}
+                    <div style="border: 1px solid black; padding:1em; margin:1em;">
+                        <p class="card-text" style="font-weight: bold">Livraison</p>
+                        <p class="card-text"><span style="font-weight: bold">Status:</span> {{ sellerPayment.shipment.shippingStatus.value  }}</p>                    
+                        <p class="card-text"><span style="font-weight: bold">Transporteur:</span> {{ sellerPayment.shipment.carrier   }}</p>                        
+                        <p class="card-text"><span style="font-weight: bold">Tracking Number:</span> {{ sellerPayment.shipment.trackingNumber   }}</p>
+                        <p class="card-text"><span style="font-weight: bold">Shipping Label ID:</span> {{ sellerPayment.shipment.shippingLabel   }}</p>
                         <p class="card-text"><span style="font-weight: bold">Date d'envoi estimée:</span> {{ sellerPayment.estimatedShippingDate | european_date  }}</p>
                         <p class="card-text"><span style="font-weight: bold">Date d'envoi:</span> {{ sellerPayment.shippedAt | european_date  }}</p>
-
+                     </div>
                     {% endif %}
-                </div>
+               
                 <div style="border: 1px solid black; padding:1em; margin:1em;">
                     <p class="card-text" style="font-weight: bold">Article(s) </p>
                     <div class="row">

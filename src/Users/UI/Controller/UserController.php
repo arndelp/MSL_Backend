@@ -65,6 +65,8 @@ class UserController extends AbstractController
         password: $data['password'] ?? '',
         sellerType: $data['sellerType'] ?? null,
         siret: $data['siret'] ?? null,
+        colissimoEnabled: $data['colissimoEnabled'] ?? null,
+        mondialRelayEnabled: $data['mondialRelayEnabled'] ?? null,
        
     );   
 

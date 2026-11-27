@@ -4,6 +4,7 @@ namespace App\SellerPayments\Domain\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use App\SellerPayments\Domain\Entity\Claim;
+use App\SellerPayments\Domain\Entity\Shipment;
 use App\Orders\Domain\Entity\Order;
 use App\Users\Domain\Entity\User;
 use App\Enum\SellerPaymentStatus;
@@ -19,6 +20,7 @@ use App\Enum\PayoutStatus;
 use Symfony\Component\Serializer\Annotation\Groups;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+
 
 #[ORM\Entity]
 #[ApiResource(
@@ -65,6 +67,9 @@ class SellerPayment
     )]
     #[Groups(['seller_payment:read'])]
     private Collection $orderItems;
+
+    #[ORM\OneToOne(mappedBy: 'sellerPayment', targetEntity: Shipment::class, cascade: ['persist', 'remove'])]
+    private ?Shipment $shipment = null;
 
     
     /*
@@ -133,32 +138,7 @@ class SellerPayment
     #[ORM\Column(enumType: PayoutStatus::class, nullable:true)]
     private ?PayoutStatus $payout_status = null;
 
-    /*
-     |--------------------------------------------------------------------------
-     | Livraison (Boxtal)
-     |--------------------------------------------------------------------------
-     */
-
-    #[ORM\Column(enumType: ShippingMethod::class, nullable:true)]
-    private ?ShippingMethod $shipping_method = null;
-
-    #[ORM\Column(enumType: ShippingStatus::class, nullable:true)]
-    private ?ShippingStatus $shipping_status = null;
-
-    #[ORM\Column(length:100, nullable:true)]
-    private ?string $carrier_name = null;
-
-    #[ORM\Column(length:150, nullable:true)]
-    private ?string $carrier_service = null;
-
-    #[ORM\Column(length:255, nullable:true)]
-    private ?string $tracking_number = null;
-
-    #[ORM\Column(length:255, nullable:true)]
-    private ?string $shipping_label_id = null;
-
-    #[ORM\Column(length:1000, nullable:true)]
-    private ?string $shipping_label_url = null;
+   
 
     /*
     |--------------------------------------------------------------------------
@@ -437,84 +417,7 @@ class SellerPayment
         $this->payout_status = $payout_status;
         return $this;
     }
-
-    public function getShippingMethod(): ?ShippingMethod
-    {
-        return $this->shipping_method;
-    }
-
-    public function setShippingMethod(?ShippingMethod $shipping_method): self
-    {
-        $this->shipping_method = $shipping_method;
-        return $this;
-    }
-
-    public function getShippingStatus(): ?ShippingStatus
-    {
-        return $this->shipping_status;
-    }
-
-    public function setShippingStatus(?ShippingStatus $shipping_status): self
-    {
-        $this->shipping_status = $shipping_status;
-        return $this;
-    }
-
-    public function getCarrierName(): ?string
-    {
-        return $this->carrier_name;
-    }
-
-    public function setCarrierName(?string $carrier_name): self
-    {
-        $this->carrier_name = $carrier_name;
-        return $this;
-    }
-
-    public function getCarrierService(): ?string
-    {
-        return $this->carrier_service;
-    }
-
-    public function setCarrierService(?string $carrier_service): self
-    {
-        $this->carrier_service = $carrier_service;
-        return $this;
-    }
-
-    public function getTrackingNumber(): ?string
-    {
-        return $this->tracking_number;
-    }
-
-    public function setTrackingNumber(?string $tracking_number): self
-    {
-        $this->tracking_number = $tracking_number;
-        return $this;
-    }
-
-    public function getShippingLabelId(): ?string
-    {
-        return $this->shipping_label_id;
-    }
-
-    public function setShippingLabelId(?string $shipping_label_id): self
-    {
-        $this->shipping_label_id = $shipping_label_id;
-        return $this;
-    }
-
-    public function getShippingLabelUrl(): ?string
-    {
-        return $this->shipping_label_url;
-    }
-
-    public function setShippingLabelUrl(?string $shipping_label_url): self
-    {
-        $this->shipping_label_url = $shipping_label_url;
-        return $this;
-    }
-
+   
     public function getConfirmationToken(): ?string
     {
         return $this->confirmation_token;
@@ -752,6 +655,18 @@ class SellerPayment
 
         return $this;
     }   
+
+    public function getShipment(): ?Shipment
+    {
+        return $this->shipment;
+    }
+
+    public function setShipment(?Shipment $shipment): static
+    {
+        $this->shipment = $shipment;
+
+        return $this;
+    }
 
     
 }
