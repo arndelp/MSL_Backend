@@ -35,3 +35,7 @@ SuiviDesMigrations.txt
 ###> lexik/jwt-authentication-bundle ###
 /config/jwt/*.pem
 ###< lexik/jwt-authentication-bundle ###
+
+###< symfony Création de compte Admin ###
+
+/src/Command

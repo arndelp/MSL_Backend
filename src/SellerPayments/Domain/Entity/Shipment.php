@@ -49,7 +49,10 @@ class Shipment
     private ?string $shipping_label = null;
 
     #[ORM\Column(nullable:true)]
-    private ?int $weight = null; // en grammes
+    private ?int $itemsWeight = null; // en grammes
+
+     #[ORM\Column(nullable:true)]
+    private ?int $totalWeight = null;
 
     #[ORM\Column(type: Types::BIGINT)]
     private ?string $shipping_cost = null;
@@ -114,14 +117,25 @@ class Shipment
         return $this;
     }
 
-    public function getWeight(): ?int
+    public function getItemsWeight(): ?int
     {
-        return $this->weight;
+        return $this->itemsWeight;
     }
 
-    public function setWeight(?int $weight): self
+    public function setItemsWeight(?int $itemsWeight): self
     {
-        $this->weight = $weight;
+        $this->itemsWeight = $itemsWeight;
+        return $this;
+    }   
+
+    public function getTotalWeight(): ?int
+    {
+        return $this->totalWeight;
+    }
+
+    public function setTotalWeight(?int $totalWeight): self
+    {
+        $this->totalWeight = $totalWeight;
         return $this;
     }
 
