@@ -38,4 +38,4 @@ SuiviDesMigrations.txt
 
 ###< symfony Création de compte Admin ###
 
-/src/Command
+/src/Command/
