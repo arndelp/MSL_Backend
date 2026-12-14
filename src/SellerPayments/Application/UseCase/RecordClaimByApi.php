@@ -44,7 +44,7 @@ final class RecordClaimByApi
             throw new \Symfony\Component\Security\Core\Exception\AccessDeniedException(
                 'Vous ne pouvez pas ouvrir une réclamation sur cette commande.'
             );
-        }
+        }        
 
         $claim = $this->claimMapper->toEntity($dto);
 

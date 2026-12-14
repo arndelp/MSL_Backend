@@ -163,6 +163,24 @@ sellerPayment.newSend.email:
 
 
 
+shipping_rates.list:
+  path: /admin/shippingRates
+  controller: App\SellerPayments\UI\Controller\ShippingRateController::listAlls
+  methods: [GET]
+
+
+shipping_rate.edit:
+  path: /admin/shippingRate/edit/{id}
+  controller: App\SellerPayments\UI\Controller\ShippingRateController::edit
+  defaults:
+    id: 0
+  methods: [GET, POST]
+
+shipping_rate.delete:
+  path: /admin/shippingRate/delete/{id}
+  controller: App\SellerPayments\UI\Controller\ShippingRateController::delete
+  methods: [DELETE]
+  
 
 
 

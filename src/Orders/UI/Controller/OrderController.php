@@ -15,6 +15,11 @@ use App\Orders\Application\UseCase\GetOrder;
 use App\Orders\Application\UseCase\GetOrderItem;
 use App\Orders\Application\UseCase\DeleteOrder;
 use App\Orders\Application\UseCase\GetPaginatedOrder;
+use App\Orders\Application\UseCase\RecordDraftHomeAddressShipment;
+use App\Orders\Application\DTO\OrderHomeAddressDTO;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use App\Enum\OrderStatus;
+
 
 final class OrderController extends AbstractController
 {
@@ -50,15 +55,7 @@ final class OrderController extends AbstractController
             
         }
 
-        $dto = new OrderDTO(
-            shipping_firstname: $data['shipping_firstname'] ?? null,
-            shipping_lastname: $data['shipping_lastname'] ?? null,
-            shipping_phone_number: $data['shipping_phone_number'] ?? null,
-            shipping_address_line_1: $data['shipping_address_line_1'] ?? null,
-            shipping_address_line_2: $data['shipping_address_line_2'] ?? null,
-            shipping_postal_code: $data['shipping_postal_code'] ?? null,
-            shipping_city: $data['shipping_city'] ?? null,
-            shipping_country: $data['shipping_country'] ?? "France",            
+        $dto = new OrderDTO(                       
             order_items: $data['order_items']
         );
 
@@ -84,8 +81,9 @@ final class OrderController extends AbstractController
         }
 
        return new JsonResponse([
+            'id' => $result ->getId(),
             'success' => true,
-            'url' => $result['url']
+            'message' => 'Commande enregistrée avec succès',
         ], 201);
     }
 
@@ -159,5 +157,117 @@ final class OrderController extends AbstractController
 
         return $this->render('@Orders/orderItem.details.html.twig', ['orderItem' => $orderItem]);     
     }
+
+    public function recordDraftHomeAddressShipment(
+        GetOrder $getOrder, 
+        RecordDraftHomeAddressShipment $recordDraftHomeAddressShipment, 
+        ValidatorInterface $validator,
+        string $id, 
+        Request $request
+    ): Response
+    {
+        $user = $this->getUser();
+
+        if (!$user instanceof User) {
+            return new JsonResponse(['error' => 'Utilisateur non authentifié'], 401);
+        }  
+
         
-}
+        
+        $data = json_decode($request->getContent(), true);
+
+        if (!is_array($data)) {
+            return new Response('Données reçues invalides', 400);
+        }
+
+        $orderHomeAddressDTO = new OrderHomeAddressDTO(               
+            shipping_lastname: $data['shipping_lastname'] ?? null,
+            shipping_firstname: $data['shipping_firstname'] ?? null,
+            shipping_phone_number: $data['shipping_phone_number'] ?? null,
+            shipping_address_line_1: $data['shipping_address_line_1'] ?? null,
+            shipping_address_line_2: $data['shipping_address_line_2'] ?? null,
+            shipping_postal_code: $data['shipping_postal_code'] ?? null,
+            shipping_city: $data['shipping_city'] ?? null,
+            shipping_country: $data['shipping_country'] ?? "FR",
+        );
+            
+            // Validation du DTO complet
+        $errors = $validator->validate($orderHomeAddressDTO);
+        if (count($errors) > 0) {
+            return new Response('Données invalides: ' . (string) $errors, 400);
+        }
+
+        $id = (int) $id;
+
+        // Récupération de la commande
+        $order = $getOrder->execute($id);
+
+        if (!$order) {
+            return new Response('Commande non trouvée', 500);
+        }
+        // Vérifiaction que le User est bien le titulaire de la commande
+        if ($order->getUserId()->getId() !== $user->getId()) {
+             throw new AccessDeniedException(
+                'Vous ne pouvez pas modifier cette  commande.'
+            );
+        }
+
+        if ($order->getStatus() !== OrderStatus::PENDING_PAYMENT) {
+            throw new AccessDeniedException(
+                'Vous ne pouvez pas modifier cette commande.'
+            );
+        }
+
+        try {
+            $recordDraftHomeAddressShipment->execute($order, $orderHomeAddressDTO);
+
+        } catch (\Exception $e) {
+            return new Response("Erreur lors de l'enregistrement de l'adresse de livraison",500); 
+        }
+
+        return new JsonResponse([
+            'success' => true,
+        ], 200);
+            
+    }
+
+    public function getOrderAddress(int $orderId, GetOrder $getOrder): JsonResponse {
+
+        $user = $this->getUser();
+
+        if (!$user instanceof User) {
+            return new JsonResponse(['error' => 'Utilisateur non authentifié'], 401);
+        }  
+
+        $order = $getOrder->execute($orderId);
+
+        if (!$order) {
+            return new JsonResponse([
+                'error' => 'Commande non trouvée',
+            ], 404);
+        }
+
+        // Vérifiaction que le User est bien le titulaire de la commande
+        if ($order->getUserId()->getId() !== $user->getId()) {
+             throw new AccessDeniedException(
+                'Vous ne pouvez pas modifier cette  commande.'
+            );
+        }
+
+        return $this->json([
+            'id' => $order->getId(),
+            'shipping_firstname' => $order->getShippingFirstname(),
+            'shipping_lastname' => $order->getShippingLastname(),
+            'shipping_address_line_1' => $order->getShippingAddressLine1(),
+            'shipping_address_line_2' => $order->getShippingAddressLine2(),
+            'shipping_postal_code' => $order->getShippingPostalCode(),
+            'shipping_city' => $order->getShippingCity(),
+            'shipping_country' => $order->getShippingCountry(),
+            'shipping_phone_number' => $order->getShippingPhoneNumber(),
+        ]);
+    }
+
+
+}      
+    
+

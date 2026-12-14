@@ -4,11 +4,6 @@ namespace App\Enum;
 
 enum ShippingMethod: string
 {
-    case HOME = 'HOME';
-
-    case RELAY = 'RELAY';
-
-    case EXPRESS = 'EXPRESS';
-
-    case PICKUP = 'PICKUP';
+    case COLISSIMO_HOME = 'colissimo_home';
+    case MONDIAL_RELAY = 'mondial_relay';
 }

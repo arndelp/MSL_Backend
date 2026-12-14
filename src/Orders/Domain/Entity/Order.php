@@ -42,6 +42,7 @@ class Order
     #[ORM\Column(type: 'string',length: 255, nullable: true)]
     private ?string $stripe_payment_intent_id = null;    
 
+    // Champs d'adresse de livraison domicile
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $shipping_firstname = null;
 
@@ -57,14 +58,39 @@ class Order
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $shipping_postal_code = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(length: 100, nullable: true)]
     private ?string $shipping_city = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    // ISO 3166-1 alpha-2 country code (FR,BE,US, etc.)
+    #[ORM\Column(length: 2, nullable: true)] 
     private ?string $shipping_country = null;
 
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $shipping_phone_number = null;
+
+    //Point relais
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $relay_point_id = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $relay_point_name = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $relay_point_address = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $relay_point_postal_code = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $relay_point_city = null;
+
+    // ISO 3166-1 alpha-2 country code (FR,BE,US, etc.)
+    #[ORM\Column(length: 2, nullable: true)] 
+    private ?string $relay_point_country = null;
+
+
+
+
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $created_at = null;
@@ -298,6 +324,72 @@ class Order
     {
         $this->shipping_phone_number = $shipping_phone_number;
 
+        return $this;
+    }
+
+    public function getRelayPointId(): ?string
+    {
+        return $this->relay_point_id;
+    }
+
+    public function setRelayPointId(?string $relay_point_id): self
+    {
+        $this->relay_point_id = $relay_point_id;
+        return $this;
+    }
+
+    public function getRelayPointName(): ?string
+    {
+        return $this->relay_point_name;
+    }
+
+    public function setRelayPointName(?string $relay_point_name): self
+    {
+        $this->relay_point_name = $relay_point_name;
+        return $this;
+    }
+
+    public function getRelayPointAddress(): ?string
+    {
+        return $this->relay_point_address;
+    }
+
+    public function setRelayPointAddress(?string $relay_point_address): self
+    {
+        $this->relay_point_address = $relay_point_address;
+        return $this;
+    }
+
+    public function getRelayPointPostalCode(): ?string
+    {
+        return $this->relay_point_postal_code;
+    }
+
+    public function setRelayPointPostalCode(?string $relay_point_postal_code): self
+    {
+        $this->relay_point_postal_code = $relay_point_postal_code;
+        return $this;
+    }
+
+    public function getRelayPointCity(): ?string
+    {
+        return $this->relay_point_city;
+    }
+
+    public function setRelayPointCity(?string $relay_point_city): self
+    {
+        $this->relay_point_city = $relay_point_city;
+        return $this;
+    }
+
+    public function getRelayPointCountry(): ?string
+    {
+        return $this->relay_point_country;
+    }
+
+    public function setRelayPointCountry(?string $relay_point_country): self
+    {
+        $this->relay_point_country = $relay_point_country;
         return $this;
     }
 

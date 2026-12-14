@@ -246,5 +246,13 @@ class BookRepository extends ServiceEntityRepository implements BookRepositoryIn
             ->getArrayResult();
     }
 
+    public function findByIds(array $bookIds): array
+    {
+        return $this->createQueryBuilder('b')
+            ->where('b.id IN (:bookIds)')
+            ->setParameter('bookIds', $bookIds)
+            ->getQuery()
+            ->getResult();
+    }
 
 }

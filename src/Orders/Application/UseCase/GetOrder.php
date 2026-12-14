@@ -10,6 +10,7 @@ class GetOrder
 
     public function execute(int $id): ?Order
     { 
+       
         $order = $this->orderRepository->findById($id);
 
     return $order;    

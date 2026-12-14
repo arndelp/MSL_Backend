@@ -7,13 +7,16 @@ use App\Orders\Application\Mapper\OrderItemMapper;
 use App\Orders\Application\Mapper\OrderMapper;
 use App\Orders\Domain\Repository\OrderRepositoryInterface;
 use App\Orders\Domain\Repository\OrderItemRepositoryInterface;
+use App\SellerPayments\Domain\Repository\ShippingRateRepositoryInterface;
 use App\Payments\Application\UseCase\CreateStripeSession;
 use Symfony\Bundle\SecurityBundle\Security;
 use App\SellerPayments\Domain\Entity\SellerPayment;
+use App\SellerPayments\Domain\Entity\Shipment;
 use App\Enum\SellerPaymentStatus;
 use App\Enum\ShippingStatus;
 use App\Enum\OrderItemStatus;
 use App\Enum\OrderStatus;
+use App\Orders\Domain\Entity\Order;
 
 
 final class RecordOrderByApi
@@ -25,7 +28,7 @@ final class RecordOrderByApi
         private OrderItemRepositoryInterface $orderItemRepository,
         private CreateStripeSession $createStripeSession,
         private Security $security,
-      
+        private ShippingRateRepositoryInterface $shippingRateRepository
     ) {
     }
 
@@ -38,8 +41,22 @@ final class RecordOrderByApi
             strtoupper(bin2hex(random_bytes(3)));
     }
 
+    public function calculatePackagingWeight(int $itemsWeight): int
+    {
+        // Définir le poids d'emballage en fonction du poids total des articles
+        if ($itemsWeight <= 500) {
+            return 300; // 300g pour les articles jusqu'à 500g
+        } elseif ($itemsWeight <= 1000) {
+            return 300; // 300g pour les articles entre 501g et 1kg
+        } elseif ($itemsWeight <= 2000) {
+            return 400; // 400g pour les articles entre 1kg et 2kg
+        } else {
+            return 500; // 500g pour les articles de plus de 2kg
+        }
+    }
 
-    public function execute(OrderDTO $orderDTO): array
+
+    public function execute(OrderDTO $orderDTO): Order
     {
         /*
         * 1) Récupération de l'acheteur connecté
@@ -217,16 +234,35 @@ final class RecordOrderByApi
                 $order->getCurrency() ?? 'EUR'
             );
 
-            $sellerPayment->setShippingStatus(
-                ShippingStatus::WAITING_LABEL
-            );
+            // $sellerPayment->setShippingStatus(
+            //     ShippingStatus::WAITING_LABEL
+            // );
 
             $sellerPayment->setCreatedAt(
                 new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'))
             );
    
            
-          
+            //Création du shipment associé au SellerPayment
+            $shipment = $sellerPayment->getShipment();
+
+                if ($shipment === null) {
+                    $shipment = new Shipment();
+                    $shipment->setSellerPayment($sellerPayment);
+                   
+                    $sellerPayment->setShipment($shipment);
+
+                    $shipment->setCreatedAt(
+                        new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'))
+                    );
+                    $shipment->setUpdatedAt(
+                        new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'))
+                    );
+                    $shipment->setShippingStatus(ShippingStatus::CREATED);
+                    
+                }
+
+               
 
          
             
@@ -268,23 +304,25 @@ final class RecordOrderByApi
         * 7)  Stripe : création d'une seule session CheckoutSesion pour la commande globale
         */        
 
-        $session = $this->createStripeSession->execute($order);
+        // $session = $this->createStripeSession->execute($order);
 
-        $order->setStripeSessionId(
-            $session['stripe_session_id']
-        );
+        // $order->setStripeSessionId(
+        //     $session['stripe_session_id']
+        // );
 
         /*
         * 8) Sauvegarde globale
         */
         $this->orderRepository->save($order);
 
+        return $order;
+
         /*
         * 9) Réponse
         */
-        return [
-            'url' => $session['url']
-        ];
+        // return [
+        //     'url' => $session['url']
+        // ];
 
 
     }

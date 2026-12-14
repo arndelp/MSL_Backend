@@ -4,6 +4,8 @@ namespace App\Enum;
 
 enum ShippingStatus: string
 {
+    case CREATED = 'CREATED';
+
     case WAITING_LABEL = 'WAITING_LABEL';
 
     case LABEL_CREATED = 'LABEL_CREATED';

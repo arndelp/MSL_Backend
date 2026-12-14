@@ -41,4 +41,6 @@ interface BookRepositoryInterface
     public function findDistinctAuthorNames(): array;
     
     public function findAuthorNamesWithBookCount(): array;
+
+    public function findByIds(array $bookIds): array;
 }

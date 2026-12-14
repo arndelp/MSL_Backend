@@ -1,0 +1,114 @@
+{% extends 'twig_heritage/template.html.twig' %}
+
+{% block title %}Frais de livraison{% endblock %}
+
+{% block body %}
+
+<h1>Frais de livraison</h1>
+
+<div class="row">
+    <table class="table table-striped">
+
+        <thead>
+            <tr >
+                <th scope="col" class="tableauPoi">Transporteur</th>
+                <th scope="col" class="tableauPoi">Poids min</th>
+                <th scope="col" class="tableauPoi">Poids max</th>                
+                <th scope="col" class="tableauPoi">Prix</th>
+               
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for shippingRate in shippingRates %} 
+            <tr >                
+                <td>
+                    <a href="{{ path('shipping_rate.edit', {id: shippingRate.id}) }}"
+                       class="text-decoration-none text-dark">
+                        {{ shippingRate.shippingMethod.value }}
+                    </a>
+                </td>
+
+                 <td>
+                    <a href="{{ path('shipping_rate.edit', {id: shippingRate.id}) }}"
+                       class="text-decoration-none text-dark">
+                        {{ shippingRate.minWeight }}
+                    </a>
+                </td>
+                
+                <td>
+                    <a href="{{ path('shipping_rate.edit', {id: shippingRate.id}) }}"
+                       class="text-decoration-none text-dark">
+                        {{ shippingRate.maxWeight }}
+                    </a>
+                </td>               
+
+                <td>
+                    <a href="{{ path('shipping_rate.edit', {id: shippingRate.id}) }}"
+                       class="text-decoration-none text-dark">
+                        {{ shippingRate.price | centimes_to_euros  }}
+                    </a>
+                </td>   
+
+                <!-- Bouton supprimer -->
+                
+                <td class="tableauPoi">                   
+                    <button type="submit"  class="btn  btn-sm card-link" id="annulation" data-toggle="modal" data-target="#cancelModal"><svg xmlns="http://www.w3.org/2000/svg" height="20" width="17.5" viewBox="0 0 448 512"><!--!Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path fill="rgb(238, 15, 15)" d="M136.7 5.9C141.1-7.2 153.3-16 167.1-16l113.9 0c13.8 0 26 8.8 30.4 21.9L320 32 416 32c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 96C14.3 96 0 81.7 0 64S14.3 32 32 32l96 0 8.7-26.1zM32 144l384 0 0 304c0 35.3-28.7 64-64 64L96 512c-35.3 0-64-28.7-64-64l0-304zm88 64c-13.3 0-24 10.7-24 24l0 192c0 13.3 10.7 24 24 24s24-10.7 24-24l0-192c0-13.3-10.7-24-24-24zm104 0c-13.3 0-24 10.7-24 24l0 192c0 13.3 10.7 24 24 24s24-10.7 24-24l0-192c0-13.3-10.7-24-24-24zm104 0c-13.3 0-24 10.7-24 24l0 192c0 13.3 10.7 24 24 24s24-10.7 24-24l0-192c0-13.3-10.7-24-24-24z"/></svg></button>
+                </td>                              
+            </tr>
+
+             <!-- Modal de confirmation pour l'annulation de commande -->
+
+            <div class="modal fade" id="cancelModal" tabindex="-1" role="dialog" aria-labelledby="cancelModalLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="cancelModalLabel">Supprimer le frais de livraison</h5>
+                            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">×</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Supprimer ce frais de livraison ?</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" type="button" data-dismiss="modal">Retour</button>
+                            <form  action="{{ path('shipping_rate.delete', {id: shippingRate.id}) }}" method="post" >
+                                <input type="hidden" name="_method" value="DELETE">
+                                <button class="btn btn-danger" type="submit" id="confirmCancel">Supprimer le frais de livraison</button>
+                            </form> 
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+{# Pagination #}
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{% endblock %}

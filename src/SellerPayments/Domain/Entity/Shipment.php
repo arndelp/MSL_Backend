@@ -54,10 +54,58 @@ class Shipment
      #[ORM\Column(nullable:true)]
     private ?int $totalWeight = null;
 
-    #[ORM\Column(type: Types::BIGINT)]
+    #[ORM\Column(type: Types::BIGINT, nullable:true)]
     private ?string $shipping_cost = null;
 
+    // Adresse de livraison    
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $shipping_firstname = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $shipping_lastname = null;   
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $shipping_address_line_1 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $shipping_address_line_2 = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $shipping_postal_code = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $shipping_city = null;
+
+    #[ORM\Column(length: 2, nullable: true)] // ISO 3166-1 alpha-2 country code (FR,BE,US, etc.)
+    private ?string $shipping_country = null;
+
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $shipping_phone_number = null;
+
+    //Point relais   
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $relay_point_id = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $relay_point_name = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $relay_point_address = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $relay_point_postal_code = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $relay_point_city = null;
+
+    #[ORM\Column(length: 2, nullable: true)] // ISO 3166-1 alpha-2 country code (FR,BE,US, etc.)
+    private ?string $relay_point_country = null;
+
+     #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $created_at = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $updated_at = null;
 
      //Getter/Setter
 
@@ -150,6 +198,191 @@ class Shipment
         return $this;
     }
 
+    public function getShippingFirstname(): ?string
+    {
+        return $this->shipping_firstname;
+    }
 
+    public function setShippingFirstname(?string $shipping_Firstname):static
+    {
+        $this->shipping_firstname = $shipping_Firstname;
+
+        return $this;
+    }
+
+    public function getShippingLastname(): ?string
+    {
+        return $this->shipping_lastname;
+    }
+
+    public function setShippingLastname(?string $shipping_lastname):static
+    {
+        $this->shipping_lastname = $shipping_lastname;
+
+        return $this;
+    }
+
+    public function getShippingAddressLine1(): ?string
+    {
+        return $this->shipping_address_line_1;
+    }
+
+    public function setShippingAddressLine1(?string $shipping_address_line_1): static
+    {
+        $this->shipping_address_line_1 = $shipping_address_line_1;
+
+        return $this;
+    }
+
+    public function getShippingAddressLine2(): ?string
+    {
+        return $this->shipping_address_line_2;
+    }
+
+    public function setShippingAddressLine2(?string $shipping_address_line_2): static
+    {
+        $this->shipping_address_line_2 = $shipping_address_line_2;
+
+        return $this;
+    }
+
+    public function getShippingPostalCode(): ?string
+    {
+        return $this->shipping_postal_code;
+    }
+
+    public function setShippingPostalCode(?string $shipping_postal_code): static
+    {
+        $this->shipping_postal_code = $shipping_postal_code;
+
+        return $this;
+    }
+
+    public function getShippingCity(): ?string
+    {
+        return $this->shipping_city;
+    }
+
+    public function setShippingCity(?string $shipping_city): static
+    {
+        $this->shipping_city = $shipping_city;
+
+        return $this;
+    }
+
+    public function getShippingCountry(): ?string
+    {
+        return $this->shipping_country;
+    }
+
+    public function setShippingCountry(?string $shipping_country): static
+    {
+        $this->shipping_country = $shipping_country;
+
+        return $this;
+    }
+
+    public function getShippingPhoneNumber(): ?string
+    {
+        return $this->shipping_phone_number;
+    }
+
+    public function setShippingPhoneNumber(?string $shipping_phone_number): static
+    {
+        $this->shipping_phone_number = $shipping_phone_number;
+
+        return $this;
+    }
+
+    public function getRelayPointId(): ?string
+    {
+        return $this->relay_point_id;
+    }
+
+    public function setRelayPointId(?string $relay_point_id): self
+    {
+        $this->relay_point_id = $relay_point_id;
+        return $this;
+    }
+
+    public function getRelayPointName(): ?string
+    {
+        return $this->relay_point_name;
+    }
+
+    public function setRelayPointName(?string $relay_point_name): self
+    {
+        $this->relay_point_name = $relay_point_name;
+        return $this;
+    }
+
+    public function getRelayPointAddress(): ?string
+    {
+        return $this->relay_point_address;
+    }
+
+    public function setRelayPointAddress(?string $relay_point_address): self
+    {
+        $this->relay_point_address = $relay_point_address;
+        return $this;
+    }
+
+    public function getRelayPointPostalCode(): ?string
+    {
+        return $this->relay_point_postal_code;
+    }
+
+    public function setRelayPointPostalCode(?string $relay_point_postal_code): self
+    {
+        $this->relay_point_postal_code = $relay_point_postal_code;
+        return $this;
+    }
+
+    public function getRelayPointCity(): ?string
+    {
+        return $this->relay_point_city;
+    }
+
+    public function setRelayPointCity(?string $relay_point_city): self
+    {
+        $this->relay_point_city = $relay_point_city;
+        return $this;
+    }
+
+    public function getRelayPointCountry(): ?string
+    {
+        return $this->relay_point_country;
+    }
+
+    public function setRelayPointCountry(?string $relay_point_country): self
+    {
+        $this->relay_point_country = $relay_point_country;
+        return $this;
+    }
+   
+
+    public function getCreatedAt(): ?\DateTimeImmutable
+    {
+        return $this->created_at;
+    }
+
+    public function setCreatedAt(?\DateTimeImmutable $created_at): static
+    {
+        $this->created_at = $created_at;
+
+        return $this;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->updated_at;
+    }
+
+    public function setUpdatedAt(?\DateTimeImmutable $updated_at): static
+    {
+        $this->updated_at = $updated_at;
+
+        return $this;
+    }
 
 }

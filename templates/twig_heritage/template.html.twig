@@ -121,14 +121,26 @@
                         <a class="collapse-item" href="{{ path('refund.AllConfirmed') }}">Demandes confirmées</a>
                         <a class="collapse-item" href="{{ path('refund.AllCancelled') }}">Demandes annulées</a>
 
+                    </div>      
+                </div>
+            </li>  
+
+
+            <!-- Frais de livraison -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseShippingRates"
+                    aria-expanded="true" aria-controls="collapseShippingRates">
+                    <i class="fas fa-fw fa-wrench"></i>
+                    <span>Frais de livraison</span>
+                </a>
+                <div id="collapseShippingRates" class="collapse" aria-labelledby="headingShippingRates"
+                    data-parent="#accordionSidebar">
+                    <div class="bg-white py-2 collapse-inner rounded">
+                        <a class="collapse-item" href="{{ path('shipping_rates.list') }}">Gérer</a>
+                        <a class="collapse-item" href="{{ path('shipping_rate.edit') }}">Ajouter un tarif</a>
                     </div>
-                   
-
-
-
-
-
-            
+                </div>
+            </li>    
 
             <!-- Divider -->
             <hr class="sidebar-divider d-none d-md-block">

@@ -3,6 +3,27 @@ api.orders.post:
   controller: App\Orders\UI\Controller\OrderController::recordOrder
   methods: [POST]
 
+api.order.saveDraftHomeAddress:
+  path: /api/recordDraftHomeAddress/{id}
+  controller: App\Orders\UI\Controller\OrderController::recordDraftHomeAddressShipment
+  methods: [POST]
+
+checkout_shipping_options:
+  path: /api/checkout/shippingOptions
+  controller: App\Orders\UI\Controller\GetShippingOptionsController::__invoke
+  methods: [POST]
+
+
+
+
+api.order.address.get:
+  path: /api/orderAddress/{orderId}
+  controller: App\Orders\UI\Controller\OrderController::getOrderAddress
+  methods: [GET]
+
+
+
+
 orders.list.alls:
   path: /admin/order/alls/{page}/{nbre}
   controller: App\Orders\UI\Controller\OrderController::indexAlls
@@ -23,13 +44,14 @@ orders.details:
     id: '\d+'    #entier positif
   methods: [GET]
 
+
+
 orderItems.details:
   path: /admin/orderItem/details/{id}
   controller: App\Orders\UI\Controller\OrderController::detailsOrderItem
   requirements:
     id: '\d+'    #entier positif
   methods: [GET]
-
 
 
 

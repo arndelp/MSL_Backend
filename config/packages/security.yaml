@@ -99,6 +99,8 @@ security:
         - { path: ^/api/seller/sellerPayment/\d+/toBeShipped, roles: IS_AUTHENTICATED_FULLY, methods: [PATCH] }
 
         - { path: ^/api/stripe/connect/onboarding, roles: IS_AUTHENTICATED_FULLY, methods: [POST]}
+        - { path: ^/api/checkout/shippingOptions, roles: IS_AUTHENTICATED_FULLY, methods: [POST]}
+        - { path: ^/api/recordDraftHomeAddress/\d+$, roles: IS_AUTHENTICATED_FULLY, methods: [POST]}
 
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 
