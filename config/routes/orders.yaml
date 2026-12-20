@@ -8,6 +8,12 @@ api.order.saveDraftHomeAddress:
   controller: App\Orders\UI\Controller\OrderController::recordDraftHomeAddressShipment
   methods: [POST]
 
+api.order.saveDraftRelayAddress:
+  path: /api/recordDraftRelayAddress/{id}
+  controller: App\Orders\UI\Controller\OrderController::recordDraftRelayAddressShipment
+  methods: [POST]
+
+
 checkout_shipping_options:
   path: /api/checkout/shippingOptions
   controller: App\Orders\UI\Controller\GetShippingOptionsController::__invoke
@@ -19,6 +25,11 @@ checkout_shipping_options:
 api.order.address.get:
   path: /api/orderAddress/{orderId}
   controller: App\Orders\UI\Controller\OrderController::getOrderAddress
+  methods: [GET]
+
+api.order.relayAddress.get:
+  path: /api/orderRelayAddress/{orderId}
+  controller: App\Orders\UI\Controller\OrderController::getOrderRelayAddress
   methods: [GET]
 
 

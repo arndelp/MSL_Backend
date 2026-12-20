@@ -21,6 +21,10 @@ final class CreateUserDTO
     #[Assert\Length(max: 50)]    
     public ?string $email = null;
 
+    #[Assert\NotBlank(message: "Le numéro de téléphone est obligatoire.")]   
+    #[Assert\Length(max: 50)]    
+    public ?string $phone = null;
+
     #[Assert\NotBlank(message: "Le mot de passe est obligatoire.")]
     #[Assert\Length(max: 50)]
     public ?string $password = null;    
@@ -51,6 +55,7 @@ final class CreateUserDTO
         string $firstname,
         string $lastname,
         string $email,
+        string $phone,
         string $password,
         string $type,
         string $sellerType = null,
@@ -62,6 +67,7 @@ final class CreateUserDTO
         $this->firstname = $firstname;
         $this->lastname = $lastname;
         $this->email = $email;
+        $this->phone = $phone;
         $this->password = $password;
         $this->type = $type;
         $this->sellerType = $sellerType;

@@ -181,7 +181,7 @@ final class RecordOrderByApi
 
 
             /*
-            * Commission plateforme. Pour l'instant 12 %.                          
+            ! Commission plateforme. Pour l'instant 12 %.                          
             */
             $platformFee = (int) round($totalAmount * 0.12);
 
@@ -243,7 +243,7 @@ final class RecordOrderByApi
             );
    
            
-            //Création du shipment associé au SellerPayment
+            // * Création du shipment associé au SellerPayment
             $shipment = $sellerPayment->getShipment();
 
                 if ($shipment === null) {
@@ -260,11 +260,7 @@ final class RecordOrderByApi
                     );
                     $shipment->setShippingStatus(ShippingStatus::CREATED);
                     
-                }
-
-               
-
-         
+                }        
             
 
             /*
@@ -301,6 +297,19 @@ final class RecordOrderByApi
         $order->setTotalAmount((string) $total);
         
         /*
+        * 7) Sauvegarde globale
+        */
+        $this->orderRepository->save($order);
+
+        return $order;
+
+        // FIN DU CODE
+
+
+
+        // ! Création de la session Stripe
+
+        /*
         * 7)  Stripe : création d'une seule session CheckoutSesion pour la commande globale
         */        
 
@@ -311,11 +320,6 @@ final class RecordOrderByApi
         // );
 
         /*
-        * 8) Sauvegarde globale
-        */
-        $this->orderRepository->save($order);
-
-        return $order;
 
         /*
         * 9) Réponse

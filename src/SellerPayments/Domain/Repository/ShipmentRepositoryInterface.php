@@ -5,9 +5,9 @@ namespace App\SellerPayments\Domain\Repository;
 use App\SellerPayments\Domain\Entity\Shipment;
 
 
-interface ShipmentRepositoryInterface
+interface ShipmentRepositoryInterface 
 {
-    public function save(Shipment $refund): void;
+    public function save(Shipment $shipment): void;
 
     
 

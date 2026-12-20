@@ -74,6 +74,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups(['user:read', 'book:read', 'contact:read'])]
     private ?string $email = null;
 
+    #[ORM\Column(length: 50, nullable: true)]
+    #[Groups(['user:read'])]
+    private ?string $phone = null;
+
     #[ORM\Column(name: 'password')]   
     private ?string $password = null;
 
@@ -189,6 +193,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->password;
     }
 
+    #[\Deprecated]
     public function eraseCredentials(): void
     {
         // rien à effacer
@@ -269,6 +274,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setEmail(?string $email): static
     {
         $this->email = $email;
+
+        return $this;
+    }
+
+    public function getPhone(): ?string
+    {
+        return $this->phone;
+    }
+
+    public function setPhone(?string $phone): static
+    {
+        $this->phone = $phone;
 
         return $this;
     }

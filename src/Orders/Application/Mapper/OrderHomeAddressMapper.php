@@ -19,12 +19,12 @@ class OrderHomeAddressMapper
     public function toEntity(OrderHomeAddressDTO $dto, Order $order): Order
     {
         $order->setShippingLastname($dto->shipping_lastname);
-        $order->setShippingFirstname($dto->shipping_firstname);        
-        $order->setShippingPhoneNumber($dto->shipping_phone_number);
+        $order->setShippingFirstname($dto->shipping_firstname);               
         $order->setShippingAddressLine1($dto->shipping_address_line_1);
         $order->setShippingAddressLine2($dto->shipping_address_line_2);
         $order->setShippingPostalCode($dto->shipping_postal_code);
         $order->setShippingCity($dto->shipping_city);
+        $order->setShippingPhoneNumber($dto->shipping_phone_number);
         $order->setShippingCountry($dto->shipping_country);
 
         return $order;
@@ -34,12 +34,12 @@ class OrderHomeAddressMapper
     {
         $dto = new OrderHomeAddressDTO();
         $dto->shipping_lastname = $order->getShippingLastname();
-        $dto->shipping_firstname = $order->getShippingFirstname();        
-        $dto->shipping_phone_number = $order->getShippingPhoneNumber();
+        $dto->shipping_firstname = $order->getShippingFirstname();                
         $dto->shipping_address_line_1 = $order->getShippingAddressLine1();
         $dto->shipping_address_line_2 = $order->getShippingAddressLine2();
         $dto->shipping_postal_code = $order->getShippingPostalCode();
         $dto->shipping_city = $order->getShippingCity();
+        $dto->shipping_phone_number = $order->getShippingPhoneNumber();
         $dto->shipping_country = $order->getShippingCountry();
 
         return $dto;

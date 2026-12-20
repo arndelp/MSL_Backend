@@ -70,7 +70,7 @@ class Order
 
     //Point relais
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $relay_point_id = null;
+    private ?string $relay_point_code = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $relay_point_name = null;
@@ -327,14 +327,14 @@ class Order
         return $this;
     }
 
-    public function getRelayPointId(): ?string
+    public function getRelayPointCode(): ?string
     {
-        return $this->relay_point_id;
+        return $this->relay_point_code;
     }
 
-    public function setRelayPointId(?string $relay_point_id): self
+    public function setRelayPointCode(?string $relay_point_code): self
     {
-        $this->relay_point_id = $relay_point_id;
+        $this->relay_point_code = $relay_point_code;
         return $this;
     }
 

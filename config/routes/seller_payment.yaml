@@ -111,6 +111,17 @@ api.buyer.findById.sellerPayment:
   methods: [GET]
 
 
+api.shipment.record.address:
+  path: /api/shipment/record/address/{orderId}/{sellerId}
+  controller: App\SellerPayments\UI\Controller\SellerPaymentController::recordShipmentAddress
+  methods: [POST]
+
+api.shipment.record.relay.address:
+  path: /api/shipment/record/relay/address/{orderId}/{sellerId}
+  controller: App\SellerPayments\UI\Controller\SellerPaymentController::recordShipmentRelayAddress
+  methods: [POST]
+
+
 sellerPayments.details:
   path: /admin/sellerPayment/{id}
   controller: App\SellerPayments\UI\Controller\SellerPaymentController::details
@@ -180,6 +191,8 @@ shipping_rate.delete:
   path: /admin/shippingRate/delete/{id}
   controller: App\SellerPayments\UI\Controller\ShippingRateController::delete
   methods: [DELETE]
+
+
   
 
 

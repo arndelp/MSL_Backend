@@ -15,6 +15,8 @@ public function toEntity(CreateUserDTO $dto): User
     $user->setFirstname($dto->firstname);
     $user->setLastname($dto->lastname);
     $user->setEmail($dto->email);  
+    $user->setPhone($dto->phone);
+
     $user->setType($dto->type);
     $user->setSellerType(
     $dto->sellerType !== null
@@ -39,6 +41,7 @@ public function toDTO(User $user): CreateUserDTO
     $dto->firstname = $user->getFirstname();
     $dto->lastname = $user->getLastname();
     $dto->email = $user->getEmail();
+    $dto->phone = $user->getPhone();
     $dto->password = $user->getPassword();
     $dto->type = $user->getType();
     $dto->sellerType = $user->getSellerType()?->value;

@@ -84,7 +84,7 @@ class Shipment
 
     //Point relais   
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $relay_point_id = null;
+    private ?string $relay_point_code = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $relay_point_name = null;
@@ -294,14 +294,14 @@ class Shipment
         return $this;
     }
 
-    public function getRelayPointId(): ?string
+    public function getRelayPointCode(): ?string
     {
-        return $this->relay_point_id;
+        return $this->relay_point_code;
     }
 
-    public function setRelayPointId(?string $relay_point_id): self
+    public function setRelayPointCode(?string $relay_point_code): self
     {
-        $this->relay_point_id = $relay_point_id;
+        $this->relay_point_code = $relay_point_code;
         return $this;
     }
 
@@ -383,6 +383,27 @@ class Shipment
         $this->updated_at = $updated_at;
 
         return $this;
+    }
+
+    public function hasShippingAddress(): bool
+    {
+        return !empty(trim($this->shipping_firstname ?? ''))
+            && !empty(trim($this->shipping_lastname ?? ''))
+            && !empty(trim($this->shipping_address_line_1 ?? ''))
+            && !empty(trim($this->shipping_postal_code ?? ''))
+            && !empty(trim($this->shipping_city ?? ''));
+    }
+
+    public function hasRelayShippingAddress(): bool
+    {
+        return !empty(trim($this->shipping_firstname ?? ''))
+            && !empty(trim($this->shipping_lastname ?? ''))
+            && !empty(trim($this->relay_point_name ?? ''))
+            && !empty(trim($this->relay_point_address ?? ''))
+            && !empty(trim($this->relay_point_postal_code ?? ''))
+            && !empty(trim($this->relay_point_city ?? ''));
+           
+
     }
 
 }

@@ -39,7 +39,7 @@ class SellerPaymentRepository extends  ServiceEntityRepository implements Seller
             );
     }
 
-     public function findByBuyerAndStatusDelivered(User $buyer): array
+    public function findByBuyerAndStatusDelivered(User $buyer): array
     {
          
         return $this->createQueryBuilder('sp')        // Je pars de SellerPayment
@@ -150,8 +150,22 @@ class SellerPaymentRepository extends  ServiceEntityRepository implements Seller
             )
             ->setParameter('now', $now)
             ->getQuery()
-            ->getResult();
+            ->getResult(); //retourne toujours un tableau
     }
+
+   public function findByOrderAndSeller($orderId, $sellerId): ?SellerPayment
+   {
+      return $this->createQueryBuilder('sp')
+        ->join('sp.order', 'o')
+        ->join('sp.seller', 'u')
+        ->where('o.id = :orderId')
+        ->andWhere('u.id = :sellerId')
+        ->setParameter('orderId', $orderId)
+        ->setParameter('sellerId', $sellerId)
+        ->getQuery()
+        ->getOneOrNullResult(); //retourne un objet ou null
+
+   }
 }
 
 

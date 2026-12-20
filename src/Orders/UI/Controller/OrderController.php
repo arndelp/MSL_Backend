@@ -16,7 +16,9 @@ use App\Orders\Application\UseCase\GetOrderItem;
 use App\Orders\Application\UseCase\DeleteOrder;
 use App\Orders\Application\UseCase\GetPaginatedOrder;
 use App\Orders\Application\UseCase\RecordDraftHomeAddressShipment;
+use App\Orders\Application\UseCase\RecordDraftRelayAddressShipment;
 use App\Orders\Application\DTO\OrderHomeAddressDTO;
+use App\Orders\Application\DTO\OrderRelayAddressDTO;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use App\Enum\OrderStatus;
 
@@ -181,9 +183,9 @@ final class OrderController extends AbstractController
         }
 
         $orderHomeAddressDTO = new OrderHomeAddressDTO(               
-            shipping_lastname: $data['shipping_lastname'] ?? null,
-            shipping_firstname: $data['shipping_firstname'] ?? null,
-            shipping_phone_number: $data['shipping_phone_number'] ?? null,
+            shipping_lastname: $user->getLastName() ?? null,
+            shipping_firstname: $user->getFirstName() ?? null,
+            shipping_phone_number: $user->getPhone()  ?? null,
             shipping_address_line_1: $data['shipping_address_line_1'] ?? null,
             shipping_address_line_2: $data['shipping_address_line_2'] ?? null,
             shipping_postal_code: $data['shipping_postal_code'] ?? null,
@@ -231,7 +233,8 @@ final class OrderController extends AbstractController
             
     }
 
-    public function getOrderAddress(int $orderId, GetOrder $getOrder): JsonResponse {
+    public function getOrderAddress(int $orderId, GetOrder $getOrder): JsonResponse 
+    {
 
         $user = $this->getUser();
 
@@ -254,19 +257,196 @@ final class OrderController extends AbstractController
             );
         }
 
+        $addresses = [];
+
+        foreach ($order->getSellerPayments() as $sellerPayment) {
+
+            $shipment = $sellerPayment->getShipment();
+
+            // Par défaut, on utilise l'adresse de Order
+            $address = [
+                'shipping_firstname' => $order->getShippingFirstname(),
+                'shipping_lastname' => $order->getShippingLastname(),
+                'shipping_address_line_1' => $order->getShippingAddressLine1(),
+                'shipping_address_line_2' => $order->getShippingAddressLine2(),
+                'shipping_postal_code' => $order->getShippingPostalCode(),
+                'shipping_city' => $order->getShippingCity(),
+                'shipping_country' => $order->getShippingCountry(),
+                'shipping_phone_number' => $order->getShippingPhoneNumber(),
+            ];
+
+            // Si Shipment possède une adresse, elle remplace celle de Order
+            if ($shipment && $shipment->hasShippingAddress()) {
+                $address = [
+                    'shipping_firstname' => $shipment->getShippingFirstname(),
+                    'shipping_lastname' => $shipment->getShippingLastname(),
+                    'shipping_address_line_1' => $shipment->getShippingAddressLine1(),
+                    'shipping_address_line_2' => $shipment->getShippingAddressLine2(),
+                    'shipping_postal_code' => $shipment->getShippingPostalCode(),
+                    'shipping_city' => $shipment->getShippingCity(),
+                    'shipping_country' => $shipment->getShippingCountry(),
+                    'shipping_phone_number' => $shipment->getShippingPhoneNumber(),
+                ];
+            }
+
+            $addresses[$sellerPayment->getSeller()->getId()] = $address;
+        }
+
         return $this->json([
             'id' => $order->getId(),
-            'shipping_firstname' => $order->getShippingFirstname(),
-            'shipping_lastname' => $order->getShippingLastname(),
-            'shipping_address_line_1' => $order->getShippingAddressLine1(),
-            'shipping_address_line_2' => $order->getShippingAddressLine2(),
-            'shipping_postal_code' => $order->getShippingPostalCode(),
-            'shipping_city' => $order->getShippingCity(),
-            'shipping_country' => $order->getShippingCountry(),
-            'shipping_phone_number' => $order->getShippingPhoneNumber(),
+            'addresses' => $addresses,
         ]);
     }
 
+    public function recordDraftRelayAddressShipment(
+        GetOrder $getOrder, 
+        RecordDraftRelayAddressShipment $recordDraftRelayAddressShipment, 
+        ValidatorInterface $validator,
+        string $id, 
+        LoggerInterface $logger,
+        Request $request
+    ): Response
+    {
+        $user = $this->getUser();
+
+        if (!$user instanceof User) {
+            return new JsonResponse(['error' => 'Utilisateur non authentifié'], 401);
+        }  
+
+        
+        
+        $data = json_decode($request->getContent(), true);
+
+      
+
+        if (!is_array($data)) {
+            return new Response('Données reçues invalides', 400);
+        }
+
+        $orderRelayAddressDTO = new OrderRelayAddressDTO(               
+            shipping_lastname: $user->getLastName() ?? null,
+            shipping_firstname: $user->getFirstName() ?? null,
+            shipping_phone_number: $user->getPhone()  ?? null,
+            relay_point_code: $data['relay_point_code'] ?? null,
+            relay_point_name: $data['relay_point_name'] ?? null,
+            relay_point_address: $data['relay_point_address'] ?? null,
+            relay_point_postal_code: $data['relay_point_postal_code'] ?? null,
+            relay_point_city: $data['relay_point_city'] ?? null,
+            relay_point_country: $data['relay_point_country'] ?? 'FR',
+        );
+            
+            // Validation du DTO complet
+        $errors = $validator->validate($orderRelayAddressDTO);
+        if (count($errors) > 0) {
+            return new Response('Données invalides: ' . (string) $errors, 400);
+        }
+
+        $id = (int) $id;
+
+        // Récupération de la commande
+        $order = $getOrder->execute($id);
+
+        if (!$order) {
+            return new Response('Commande non trouvée', 500);
+        }
+        // Vérifiaction que le User est bien le titulaire de la commande
+        if ($order->getUserId()->getId() !== $user->getId()) {
+             throw new AccessDeniedException(
+                'Vous ne pouvez pas modifier cette  commande.'
+            );
+        }
+
+        if ($order->getStatus() !== OrderStatus::PENDING_PAYMENT) {
+            throw new AccessDeniedException(
+                'Vous ne pouvez pas modifier cette commande.'
+            );
+        }
+
+        try {
+            $recordDraftRelayAddressShipment->execute($order, $orderRelayAddressDTO);
+
+        } catch (\Throwable $e) {
+            $logger->error('Erreur enregistrement point relais', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            return new JsonResponse([
+                'error' => "Erreur lors de l'enregistrement du point relais."
+            ], 500);
+        }
+
+        return new JsonResponse([
+            'success' => true,
+        ], 200);
+            
+    }
+
+    public function getOrderRelayAddress(int $orderId, GetOrder $getOrder): JsonResponse 
+    {
+
+        $user = $this->getUser();
+
+        if (!$user instanceof User) {
+            return new JsonResponse(['error' => 'Utilisateur non authentifié'], 401);
+        }  
+
+        $order = $getOrder->execute($orderId);
+
+        if (!$order) {
+            return new JsonResponse([
+                'error' => 'Commande non trouvée',
+            ], 404);
+        }
+
+        // Vérifiaction que le User est bien le titulaire de la commande
+        if ($order->getUserId()->getId() !== $user->getId()) {
+             throw new AccessDeniedException(
+                'Vous ne pouvez pas modifier cette  commande.'
+            );
+        }
+
+        $relayAddresses = [];
+
+        foreach ($order->getSellerPayments() as $sellerPayment) {
+
+            $shipment = $sellerPayment->getShipment();
+
+            // Par défaut, on utilise l'adresse de Order
+            $relayAddress = [
+                'shipping_firstname' => $order->getShippingFirstname(),
+                'shipping_lastname' => $order->getShippingLastname(),
+                'relay_point_name' => $order->getRelayPointName(),
+                'relay_point_address' => $order->getRelayPointAddress(),
+                'relay_point_postal_code' => $order->getRelayPointPostalCode(),
+                'relay_point_city' => $order->getRelayPointCity(),
+                'relay_point_country' => $order->getRelayPointCountry(),
+                
+            ];
+
+            // Si Shipment possède une adresse, elle remplace celle de Order
+            if ($shipment && $shipment->hasRelayShippingAddress()) {
+                $relayAddress = [
+                    'shipping_firstname' => $shipment->getShippingFirstname(),
+                    'shipping_lastname' => $shipment->getShippingLastname(),
+                    'relay_point_name' => $shipment->getRelayPointName(),
+                    'relay_point_address' => $shipment->getRelayPointAddress(),
+                    'relay_point_postal_code' => $shipment->getRelayPointPostalCode(),
+                    'relay_point_city' => $shipment->getRelayPointCity(),
+                    'relay_point_country' => $shipment->getRelayPointCountry(),
+                    
+                ];
+            }
+
+            $relayAddresses[$sellerPayment->getSeller()->getId()] = $relayAddress;
+        }
+
+        return $this->json([
+            'id' => $order->getId(),
+            'relayAddresses' => $relayAddresses,
+        ]);
+    }
 
 }      
     

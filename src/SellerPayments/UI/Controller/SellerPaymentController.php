@@ -19,6 +19,13 @@ use App\SellerPayments\Application\UseCase\GetSellerPayment;
 use App\SellerPayments\Application\UseCase\FindSPById;
 use App\SellerPayments\Application\UseCase\ToBeShipped;
 use App\SellerPayments\Application\UseCase\NewSendConfirmationMail;
+use App\SellerPayments\Application\DTO\ShipmentAddressDTO;
+use App\SellerPayments\Application\UseCase\FindSPByOrderAndSeller;
+use App\SellerPayments\Application\UseCase\RecordShipmentAddress;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
+use App\SellerPayments\Application\UseCase\RecordShipmentRelayAddress;
+use App\SellerPayments\Application\DTO\ShipmentRelayAddressDTO;
+use Psr\Log\LoggerInterface;
 
 
 final class SellerPaymentController extends AbstractController
@@ -204,6 +211,175 @@ final class SellerPaymentController extends AbstractController
         return $this->redirectToRoute('orders.list.alls');
 
     }
-    
-   
+
+    public function recordShipmentAddress(
+        FindSPByOrderAndSeller $getSellerPaymentByOrderAndSeller, 
+        string $orderId, 
+        string $sellerId,         
+        Request $request,        
+        RecordShipmentAddress $recordShipmentAddress, 
+        ValidatorInterface $validator, 
+        ): Response
+    {
+        $user = $this->security->getUser();
+
+        if (!$user instanceof User) {
+            return new JsonResponse(['error' => 'Utilisateur non authentifié'], 401);
+        }
+        $sellerPayment = $getSellerPaymentByOrderAndSeller->execute($orderId, $sellerId);
+
+        if(!$sellerPayment) {
+            $this->addFlash(type: 'error', message: 'Aucun paiement vendeur trouvé');
+            return $this->redirectToRoute('orders.list.alls');
+        }
+
+        if ($user->getId() !== $sellerPayment->getOrder()->getUserId()->getId()) {
+            return new JsonResponse(['error' => 'Vous ne pouvez pas modifier cette commande'], 403);
+        }
+
+        $shipment = $sellerPayment->getShipment();
+
+        if(!$shipment) {
+            $shipment = new Shipment();
+            $shipment->setSellerPayment($sellerPayment);
+                   
+            $sellerPayment->setShipment($shipment);
+
+            $shipment->setCreatedAt(
+                new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'))
+            );
+            $shipment->setUpdatedAt(
+                new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'))
+            );
+            $shipment->setShippingStatus(ShippingStatus::CREATED);
+        }
+
+        $data = $request->toArray(); //Récupération des données envoyé par réact
+
+        $dto = new ShipmentAddressDTO(
+            shipping_lastname: $data['shipping_lastname'] ?? $user->getLastName() ?? null,
+            shipping_firstname: $data['shipping_firstname'] ?? $user->getFirstName() ?? null,            
+            shipping_phone_number: $data['shipping_phone_number'] ?? $user->getPhone() ?? null,
+            shipping_address_line_1: $data['shipping_address_line_1'] ?? null,
+            shipping_address_line_2: $data['shipping_address_line_2'] ?? null,
+            shipping_postal_code: $data['shipping_postal_code'] ?? null,
+            shipping_city: $data['shipping_city'] ?? null,
+            shipping_country: $data['shipping_country'] ?? "FR", 
+        );
+
+         // Validation du DTO complet
+        $errors = $validator->validate($dto);
+        if (count($errors) > 0) {
+            return new Response('Données invalides: ' . (string) $errors, 400);
+        }
+
+        try {
+            $recordShipmentAddress->execute($shipment, $dto);
+        }catch (\Exception $e) {
+            $logger->error('Erreur lors de l\'enregistrement de la commande', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return new Response('Erreur lors de l\'enregistrement de la commande', 500);
+        }
+
+        $sellerPayment->setUpdatedAt(
+            new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'))
+        );
+
+        return new JsonResponse([
+            'success' => true,
+            'message' => 'Adresse du colis enregistrée avec succès',
+        ]);
+    }
+
+    public function recordShipmentRelayAddress(
+        FindSPByOrderAndSeller $getSellerPaymentByOrderAndSeller, 
+        string $orderId, 
+        string $sellerId,         
+        Request $request,        
+        RecordShipmentRelayAddress $recordShipmentRelayAddress, 
+        ValidatorInterface $validator, 
+        LoggerInterface $logger,
+
+        ): Response
+    {
+        $user = $this->security->getUser();
+
+        if (!$user instanceof User) {
+            return new JsonResponse(['error' => 'Utilisateur non authentifié'], 401);
+        }
+        $sellerPayment = $getSellerPaymentByOrderAndSeller->execute($orderId, $sellerId);
+
+        if(!$sellerPayment) {
+            $this->addFlash(type: 'error', message: 'Aucun paiement vendeur trouvé');
+            return $this->redirectToRoute('orders.list.alls');
+        }
+
+        if ($user->getId() !== $sellerPayment->getOrder()->getUserId()->getId()) {
+            return new JsonResponse(['error' => 'Vous ne pouvez pas modifier cette commande'], 403);
+        }
+
+        $shipment = $sellerPayment->getShipment();
+
+        if(!$shipment) {
+            $shipment = new Shipment();
+            $shipment->setSellerPayment($sellerPayment);
+                   
+            $sellerPayment->setShipment($shipment);
+
+            $shipment->setCreatedAt(
+                new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'))
+            );
+            $shipment->setUpdatedAt(
+                new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'))
+            );
+            $shipment->setShippingStatus(ShippingStatus::CREATED);
+        }
+
+        $data = $request->toArray(); //Récupération des données envoyé par réact
+
+        $dto = new ShipmentRelayAddressDTO(
+            shipping_lastname: $data['shipping_lastname'] ?? $user->getLastName() ?? null,
+            shipping_firstname: $data['shipping_firstname'] ?? $user->getFirstName() ?? null,            
+            shipping_phone_number: $data['shipping_phone_number'] ?? $user->getPhone() ?? null,
+            relay_point_code: $data['relay_point_code'] ?? null,
+            relay_point_name: $data['relay_point_name'] ?? null,
+            relay_point_address: $data['relay_point_address'] ?? null,
+            relay_point_postal_code: $data['relay_point_postal_code'] ?? null,
+            relay_point_city: $data['relay_point_city'] ?? null,
+            relay_point_country: $data['relay_point_country'] ?? 'FR',
+        );
+
+         // Validation du DTO complet
+        $errors = $validator->validate($dto);
+        if (count($errors) > 0) {
+            return new Response('Données invalides: ' . (string) $errors, 400);
+        }
+
+        try {
+            $recordShipmentRelayAddress->execute($shipment, $dto);
+        }catch (\Exception $e) {
+            $logger->error('Erreur lors de l\'enregistrement de la commande', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return new Response('Erreur lors de l\'enregistrement de la commande', 500);
+        }
+
+        $sellerPayment->setUpdatedAt(
+            new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'))
+        );
+
+        return new JsonResponse([
+            'success' => true,
+            'message' => 'Adresse du colis enregistrée avec succès',
+        ]);
+    }
 }

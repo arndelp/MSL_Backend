@@ -14,10 +14,10 @@ class ShipmentRepository extends ServiceEntityRepository implements ShipmentRepo
         parent::__construct($registry, Shipment::class);
     }
 
-    public function save(Shipment $refund): void
+    public function save(Shipment $shipment): void
     {
         $em = $this->getEntityManager();
-        $em->persist($refund);
+        $em->persist($shipment);
         $em->flush();
     }
 

@@ -27,4 +27,6 @@ interface SellerPaymentRepositoryInterface
     public function findExpiredSellerPayments(\DateTimeImmutable $now ): array;
 
     public function findByBuyerAndStatusDelivered(User $buyer): array;
+
+    public function findByOrderAndSeller($orderId, $sellerId): ?SellerPayment;
 }

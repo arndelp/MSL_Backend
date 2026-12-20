@@ -11,8 +11,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 final class BoxtalTestAuthController extends AbstractController
 {
     public function testAuthBoxtal(
-    AuthBoxtalCacheProvider $cacheProvider
-): JsonResponse {
+        AuthBoxtalCacheProvider $cacheProvider
+    ): JsonResponse {
 
     $token = $cacheProvider->getToken();
 

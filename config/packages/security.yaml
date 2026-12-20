@@ -50,6 +50,7 @@ security:
             
 
     access_control:
+
         # Accès public (frontend)
         - { path: ^/api/user_login, roles: PUBLIC_ACCESS }
         - { path: ^/api/register, roles: PUBLIC_ACCESS }
@@ -67,19 +68,15 @@ security:
         - { path: ^/api/stripe/connect/return, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/catwithbookcount, roles: PUBLIC_ACCESS, methods: [GET]}
 
-        # TEMPORAIRE
-
+        # Authentification boxtal
         - { path: ^/api/boxtal/testAuth, roles: PUBLIC_ACCESS, methods: [GET] }
-        
-       
-
 
         # Accès restreint (frontend)
         - { path: ^/api/me, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/api/orders, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/api/books, roles: IS_AUTHENTICATED_FULLY, methods: [POST, PUT] }
 
-       
+        # Accès restreint GET
         - { path: ^/api/userBooks, roles: IS_AUTHENTICATED_FULLY, methods: [GET]}
         - { path: ^/api/seller/findSellerPaymentPendingConfirmation, roles: IS_AUTHENTICATED_FULLY, methods: [GET] }
         - { path: ^/api/seller/findSellerPaymentConfirmed, roles: IS_AUTHENTICATED_FULLY, methods: [GET] }
@@ -90,19 +87,34 @@ security:
         - { path: ^/api/allClaims, roles: IS_AUTHENTICATED_FULLY, methods: [GET]}
         - { path: ^/api/seller/findSellerPayment, roles: IS_AUTHENTICATED_FULLY, methods: [GET]}
         - { path: ^/api/claim/\d+$, roles: IS_AUTHENTICATED_FULLY, methods: [GET]}
+        - { path: ^/api/orderAddress/d+$, roles: IS_AUTHENTICATED_FULLY, methods: [GET]}
+        - { path: ^/api/orderRelayAddress/d+$, roles: IS_AUTHENTICATED_FULLY, methods: [GET]}
+        
+        
        
-
+        # Accès restreint DELETE
         - { path: ^/api/deleteBook/\d+$, roles: IS_AUTHENTICATED_FULLY, methods: [DELETE]}
 
+        # Accès restreint PATCH
         - { path: ^/api/unavailableBook/\d+$, roles: IS_AUTHENTICATED_FULLY, methods: [PATCH]}
         - { path: ^/api/updateStock/\d+/\d+$, roles: IS_AUTHENTICATED_FULLY, methods: [PATCH]}
         - { path: ^/api/seller/sellerPayment/\d+/toBeShipped, roles: IS_AUTHENTICATED_FULLY, methods: [PATCH] }
 
+        # Accès restreint POST
         - { path: ^/api/stripe/connect/onboarding, roles: IS_AUTHENTICATED_FULLY, methods: [POST]}
         - { path: ^/api/checkout/shippingOptions, roles: IS_AUTHENTICATED_FULLY, methods: [POST]}
         - { path: ^/api/recordDraftHomeAddress/\d+$, roles: IS_AUTHENTICATED_FULLY, methods: [POST]}
+        - { path: ^/api/recordDraftRelayAddress/\d+$, roles: IS_AUTHENTICATED_FULLY, methods: [POST]}
+        - { path: ^/api/shipment/record/address/d+$/d+$, roles: IS_AUTHENTICATED_FULLY, methods: [POST]}
+        - { path: ^/api/shipment/record/relay/address/d+$/d+$, roles: IS_AUTHENTICATED_FULLY, methods: [POST]}
 
+        # Accès restreint GÉNÉRAL /api
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
+
+
+
+
+        ########## BACK OFFICE ##########
 
         # Accès public (backend)
         - { path: ^/ , roles: PUBLIC_ACCESS }

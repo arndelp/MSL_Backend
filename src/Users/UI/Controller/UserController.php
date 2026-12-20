@@ -61,6 +61,7 @@ class UserController extends AbstractController
         firstname: $data['firstname'] ?? '',
         lastname: $data['lastname'] ?? '',
         email: $data['email'] ?? '',
+        phone: $data['phone'] ?? '',
         type: $data['type'] ?? '',
         password: $data['password'] ?? '',
         sellerType: $data['sellerType'] ?? null,
