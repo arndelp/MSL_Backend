@@ -12,7 +12,18 @@ class GetShippingOptions
 {
     // Poids forfaitaire de l'emballage ajouté à chaque colis.
     // Ce poids est exprimé en grammes et ajouté une seule fois par vendeur.
-    private const PACKAGING_WEIGHT = 300;
+    private function calculatePackagingWeight(int $itemsWeight): int
+    {
+        if ($itemsWeight <= 500) {
+            return 300;
+        } elseif ($itemsWeight <= 1000) {
+            return 400;
+        } elseif ($itemsWeight <= 2000) {
+            return 500;
+        }
+
+        return 500;
+    }
 
     public function __construct(
         // Permet de récupérer les livres en base de données.
@@ -183,9 +194,11 @@ class GetShippingOptions
             // Calcul du poids du colis :
             // poids de tous les livres + poids de l'emballage.
             // L'emballage est ajouté une seule fois par vendeur.
-            $totalWeight =
-                $sellerData['booksWeight']
-                + self::PACKAGING_WEIGHT;
+            $booksWeight = $sellerData['booksWeight'];
+
+            $packagingWeight = $this->calculatePackagingWeight($booksWeight);
+
+            $totalWeight = $booksWeight + $packagingWeight;
 
             // Tableau qui contiendra les transporteurs disponibles
             // et leurs tarifs pour ce vendeur.
@@ -243,6 +256,7 @@ class GetShippingOptions
             // - Les options de livraison disponibles et leurs tarifs.
             $result[] = [
                 'sellerId' => $sellerData['sellerId'],
+                'itemsWeight' => $sellerData['booksWeight'],
                 'totalWeight' => $totalWeight,
                 'items' => $sellerData['items'],
                 'options' => $options,

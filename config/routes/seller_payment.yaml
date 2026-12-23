@@ -171,7 +171,10 @@ sellerPayment.newSend.email:
   controller: App\SellerPayments\UI\Controller\SellerPaymentController::sendNewConfirmationMail
   methods: [POST]
 
-
+api.order.shipment.shippingMethod:
+  path: /api/order/validate-shipping
+  controller: App\SellerPayments\UI\Controller\SellerPaymentController::setShippingMethod
+  methods: [POST]
 
 
 shipping_rates.list:

@@ -26,6 +26,10 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 use App\SellerPayments\Application\UseCase\RecordShipmentRelayAddress;
 use App\SellerPayments\Application\DTO\ShipmentRelayAddressDTO;
 use Psr\Log\LoggerInterface;
+use App\Enum\ShippingMethod;
+use App\SellerPayments\Application\UseCase\RecordShipmentShippingMethod;
+use App\Orders\Application\UseCase\GetShippingOptions;
+
 
 
 final class SellerPaymentController extends AbstractController
@@ -382,4 +386,160 @@ final class SellerPaymentController extends AbstractController
             'message' => 'Adresse du colis enregistrée avec succès',
         ]);
     }
+
+   public function setShippingMethod(
+        FindSPByOrderAndSeller $getSellerPaymentByOrderAndSeller,
+        GetShippingOptions $getShippingOptions,
+        RecordShipmentShippingMethod $recordShipmentShippingMethod,
+        Request $request,
+    ) {
+        $user = $this->security->getUser();
+
+        if (!$user instanceof User) {
+            return new JsonResponse([
+                'error' => 'Utilisateur non authentifié',
+            ], 401);
+        }
+
+        // Récupération des données envoyées par React.
+        $data = json_decode($request->getContent(), true);
+
+        if (
+            !is_array($data)
+            || empty($data['orderId'])
+            || !isset($data['selectedShipping'])
+            || !is_array($data['selectedShipping'])
+            || empty($data['selectedShipping'])
+        ) {
+            return new JsonResponse([
+                'error' => 'Données de livraison invalides.',
+            ], 400);
+        }
+
+        $orderId = (int) $data['orderId'];
+        $selectedShipping = $data['selectedShipping'];
+
+        foreach ($selectedShipping as $sellerId => $method) {
+
+            $sellerId = (int) $sellerId;
+
+            // Vérification de la méthode de livraison.
+            try {
+                $shippingMethod = ShippingMethod::from($method);
+            } catch (\ValueError $e) {
+                return new JsonResponse([
+                    'error' => 'Méthode de livraison invalide.',
+                ], 400);
+            }
+
+            // Récupération du paiement vendeur lié à cette commande.
+            $sellerPayment = $getSellerPaymentByOrderAndSeller->execute(
+                $orderId,
+                $sellerId
+            );
+
+            if (!$sellerPayment) {
+                return new JsonResponse([
+                    'error' => 'Aucun paiement vendeur trouvé.',
+                ], 404);
+            }
+
+            // Vérification que la commande appartient bien à l'utilisateur.
+            if (
+                $user->getId()
+                !== $sellerPayment->getOrder()->getUserId()->getId()
+            ) {
+                return new JsonResponse([
+                    'error' => 'Vous ne pouvez pas modifier cette commande.',
+                ], 403);
+            }
+
+            // Récupération du Shipment associé au SellerPayment.
+            $shipment = $sellerPayment->getShipment();
+
+            if (!$shipment) {
+                return new JsonResponse([
+                    'error' => 'Aucune expédition associée à ce paiement vendeur.',
+                ], 404);
+            }
+
+            // Construction de la liste des livres et quantités
+            // appartenant à ce vendeur dans cette commande.
+            $items = [];
+
+            foreach ($sellerPayment->getOrderItems() as $orderItem) {
+                $items[] = [
+                    'bookId' => $orderItem->getBook()->getId(),
+                    'quantity' => $orderItem->getQuantity(),
+                ];
+            }
+
+            if (empty($items)) {
+                return new JsonResponse([
+                    'error' => 'Aucun article trouvé pour ce vendeur.',
+                ], 400);
+            }
+
+            // Recalcul des options de livraison côté serveur.
+            try {
+                $shippingOptions = $getShippingOptions->execute($items);
+            } catch (\InvalidArgumentException | \DomainException $e) {
+                return new JsonResponse([
+                    'error' => $e->getMessage(),
+                ], 400);
+            }
+
+            // GetShippingOptions retourne un tableau regroupé par vendeur.
+            // Ici, nous avons transmis uniquement les articles
+            // de ce SellerPayment : nous recherchons donc son vendeur.
+            $sellerOptions = null;
+
+            foreach ($shippingOptions as $option) {
+                if ((int) $option['sellerId'] === $sellerId) {
+                    $sellerOptions = $option;
+                    break;
+                }
+            }
+
+            if (!$sellerOptions) {
+                return new JsonResponse([
+                    'error' => 'Impossible de calculer les options de livraison.',
+                ], 400);
+            }
+
+            // Recherche du tarif correspondant à la méthode choisie.
+            $selectedOption = null;
+
+            foreach ($sellerOptions['options'] as $option) {
+                if ($option['method'] === $shippingMethod->value) {
+                    $selectedOption = $option;
+                    break;
+                }
+            }
+
+            if (!$selectedOption) {
+                return new JsonResponse([
+                    'error' => 'Cette méthode de livraison n’est pas disponible pour ce vendeur.',
+                ], 400);
+            }
+
+            // Enregistrement du choix et des données calculées en BDD.
+            $recordShipmentShippingMethod->execute(
+                $shipment,
+                $shippingMethod,
+                $sellerOptions['itemsWeight'],
+                $sellerOptions['totalWeight'],
+                (int) $selectedOption['price']
+            );
+        }
+
+        return new JsonResponse([
+            'success' => true,
+            'message' => 'Livraison mise à jour avec succès.',
+        ]);
+}
+
+        
+
+        
 }

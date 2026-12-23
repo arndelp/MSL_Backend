@@ -21,6 +21,7 @@ use App\Orders\Application\DTO\OrderHomeAddressDTO;
 use App\Orders\Application\DTO\OrderRelayAddressDTO;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use App\Enum\OrderStatus;
+use App\Enum\ShippingMethod;
 
 
 final class OrderController extends AbstractController
@@ -407,7 +408,7 @@ final class OrderController extends AbstractController
             );
         }
 
-        $relayAddresses = [];
+        $relayAddresses = []; 
 
         foreach ($order->getSellerPayments() as $sellerPayment) {
 
@@ -446,6 +447,134 @@ final class OrderController extends AbstractController
             'id' => $order->getId(),
             'relayAddresses' => $relayAddresses,
         ]);
+    }
+
+    public function getOrderSummary(int $orderId, GetOrder $getOrder): JsonResponse
+    {
+        $user = $this->getUser();
+
+        if (!$user instanceof User) {
+            return new JsonResponse(['error' => 'Utilisateur non authentifié'], 401);
+        }  
+
+        // Récupération de la commande
+        $order = $getOrder->execute($orderId);
+
+        if (!$order) {
+            return new Response('Commande non trouvée', 404);
+        }
+        // Vérifiaction que le User est bien le titulaire de la commande
+        if ($order->getUserId()->getId() !== $user->getId()) {
+             throw new AccessDeniedException(
+                'Vous ne pouvez pas modifier cette  commande.'
+            );
+        }
+
+        $sellerPayments = [];
+
+        foreach ($order->getSellerPayments() as $sellerPayment) {            
+
+            $shipment = $sellerPayment->getShipment();
+
+            if (!$shipment) {
+                continue;
+            }
+
+            $shippingMethod= $shipment->getShippingMethodSelected();
+
+            $shippingAddress = [];
+
+            if ($shippingMethod === ShippingMethod::COLISSIMO_HOME){
+                $shippingAddress = [
+                    'shipping_firstname' => $order->getShippingFirstname(),
+                    'shipping_lastname' => $order->getShippingLastname(),
+                    'shipping_address_line_1' => $order->getShippingAddressLine1(),
+                    'shipping_address_line_2' => $order->getShippingAddressLine2(),
+                    'shipping_postal_code' => $order->getShippingPostalCode(),
+                    'shipping_city' => $order->getShippingCity(),
+                    'shipping_country' => $order->getShippingCountry(),
+                    'shipping_phone_number' => $order->getShippingPhoneNumber(), 
+                                  
+                ];
+
+                if ($shipment && $shipment->hasShippingAddress()) {
+                    $shippingAddress = [
+                        'shipping_firstname' => $shipment->getShippingFirstname(),
+                        'shipping_lastname' => $shipment->getShippingLastname(),
+                        'shipping_address_line_1' => $shipment->getShippingAddressLine1(),
+                        'shipping_address_line_2' => $shipment->getShippingAddressLine2(),
+                        'shipping_postal_code' => $shipment->getShippingPostalCode(),
+                        'shipping_city' => $shipment->getShippingCity(),
+                        'shipping_country' => $shipment->getShippingCountry(),
+                        'shipping_phone_number' => $shipment->getShippingPhoneNumber(),
+                    ];
+                }
+            }
+
+            if ($shippingMethod === ShippingMethod::MONDIAL_RELAY) {
+                $shippingAddress = [
+                    'shipping_firstname' => $order->getShippingFirstname(),
+                    'shipping_lastname' => $order->getShippingLastname(),     
+                    'shipping_phone_number' => $order->getShippingPhoneNumber(),                    
+                    'relay_point_name' => $order->getRelayPointName(),
+                    'relay_point_address' => $order->getRelayPointAddress(),
+                    'relay_point_postal_code' => $order->getRelayPointPostalCode(),
+                    'relay_point_city' => $order->getRelayPointCity(),
+                    'relay_point_country' => $order->getRelayPointCountry(),
+                ];
+
+                if ($shipment && $shipment->hasRelayShippingAddress()) {
+                    $shippingAddress = [
+                    'shipping_firstname' => $shipment->getShippingFirstname(),
+                    'shipping_lastname' => $shipment->getShippingLastname(),
+                    'shipping_phone_number' => $shipment->getShippingPhoneNumber(),
+                    'relay_point_name' => $shipment->getRelayPointName(),
+                    'relay_point_address' => $shipment->getRelayPointAddress(),
+                    'relay_point_postal_code' => $shipment->getRelayPointPostalCode(),
+                    'relay_point_city' => $shipment->getRelayPointCity(),
+                    'relay_point_country' => $shipment->getRelayPointCountry(),
+                    ];
+                }
+            }
+
+            // Récupération des articles du vendeur
+            $items = [];
+
+            foreach ($sellerPayment->getOrderItems() as $orderItem) {
+
+                $book = $orderItem->getBook();
+
+                $items[] = [
+                    'bookId' => $book->getId(),
+                    'title' => $book->getTitle(),
+                    'authorName' => $book->getAuthorName(),
+                    'coverUrl' => $book->getCoverUrl(),
+                    'quantity' => $orderItem->getQuantity(),
+                    'price' => $orderItem->getUnitPrice(),
+                    'format' => $book->getFormat()->value,
+                    
+                ];
+            }
+
+            $sellerPayments[] = [
+                'id' => $sellerPayment -> getId(),
+                'sellerId' => $sellerPayment->getSeller()->getId(),
+                'items' => $items,
+                'shippingMethod' => $sellerPayment->getShipment()->getShippingMethodSelected(),
+                'shippingAddress' => $shippingAddress,
+                'totalAmount' => $sellerPayment->getTotalAmount(),
+                'shippingCost' => $sellerPayment->getShipment()->getShippingCost(),
+            ];
+            
+       
+
+        }
+        return
+            $this->json([
+                'id' => $order->getId(),
+                'sellerPayments' => $sellerPayments,
+            ]);
+        
     }
 
 }      

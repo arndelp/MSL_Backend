@@ -5,9 +5,11 @@ namespace App\SellerPayments\Domain\Entity;
 use ApiPlatform\Metadata\ApiResource;
 use App\SellerPayments\Domain\Entity\SellerPayment;
 use App\Enum\ShippingStatus;
+use App\Enum\ShippingMethod;
 use App\SellerPayments\Infrastructure\Repository\ShipmentRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\DBAL\Types\Types;
+
 
 
 
@@ -101,7 +103,10 @@ class Shipment
     #[ORM\Column(length: 2, nullable: true)] // ISO 3166-1 alpha-2 country code (FR,BE,US, etc.)
     private ?string $relay_point_country = null;
 
-     #[ORM\Column(nullable: true)]
+    #[ORM\Column(enumType: ShippingMethod::class, nullable: true)]
+    private ?ShippingMethod $shipping_method_selected = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
     private ?\DateTimeImmutable $created_at = null;
 
     #[ORM\Column(nullable: true)]
@@ -357,6 +362,17 @@ class Shipment
     public function setRelayPointCountry(?string $relay_point_country): self
     {
         $this->relay_point_country = $relay_point_country;
+        return $this;
+    }
+
+    public function getShippingMethodSelected(): ?ShippingMethod
+    {
+        return $this->shipping_method_selected;
+    }
+
+    public function setShippingMethodSelected(?ShippingMethod $shipping_method_selected): self
+    {
+        $this->shipping_method_selected = $shipping_method_selected;
         return $this;
     }
    

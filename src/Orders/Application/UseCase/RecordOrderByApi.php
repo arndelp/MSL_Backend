@@ -41,19 +41,7 @@ final class RecordOrderByApi
             strtoupper(bin2hex(random_bytes(3)));
     }
 
-    public function calculatePackagingWeight(int $itemsWeight): int
-    {
-        // Définir le poids d'emballage en fonction du poids total des articles
-        if ($itemsWeight <= 500) {
-            return 300; // 300g pour les articles jusqu'à 500g
-        } elseif ($itemsWeight <= 1000) {
-            return 300; // 300g pour les articles entre 501g et 1kg
-        } elseif ($itemsWeight <= 2000) {
-            return 400; // 400g pour les articles entre 1kg et 2kg
-        } else {
-            return 500; // 500g pour les articles de plus de 2kg
-        }
-    }
+   
 
 
     public function execute(OrderDTO $orderDTO): Order

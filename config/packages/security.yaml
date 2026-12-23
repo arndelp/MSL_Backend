@@ -89,6 +89,7 @@ security:
         - { path: ^/api/claim/\d+$, roles: IS_AUTHENTICATED_FULLY, methods: [GET]}
         - { path: ^/api/orderAddress/d+$, roles: IS_AUTHENTICATED_FULLY, methods: [GET]}
         - { path: ^/api/orderRelayAddress/d+$, roles: IS_AUTHENTICATED_FULLY, methods: [GET]}
+        - { path: ^/api/orderSummary/\d+$, roles: IS_AUTHENTICATED_FULLY, methods: [GET]}
         
         
        
@@ -107,6 +108,8 @@ security:
         - { path: ^/api/recordDraftRelayAddress/\d+$, roles: IS_AUTHENTICATED_FULLY, methods: [POST]}
         - { path: ^/api/shipment/record/address/d+$/d+$, roles: IS_AUTHENTICATED_FULLY, methods: [POST]}
         - { path: ^/api/shipment/record/relay/address/d+$/d+$, roles: IS_AUTHENTICATED_FULLY, methods: [POST]}
+        - { path: ^/api/order/validate-shipping, roles: IS_AUTHENTICATED_FULLY, methods: [POST]}
+
 
         # Accès restreint GÉNÉRAL /api
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }

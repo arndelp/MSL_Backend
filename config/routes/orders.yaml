@@ -32,6 +32,11 @@ api.order.relayAddress.get:
   controller: App\Orders\UI\Controller\OrderController::getOrderRelayAddress
   methods: [GET]
 
+api.order.summary:
+  path: /api/orderSummary/{orderId}
+  controller: App\Orders\UI\Controller\OrderController::getOrderSummary
+  methods: [GET]
+
 
 
 

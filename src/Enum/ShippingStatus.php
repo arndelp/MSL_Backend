@@ -6,6 +6,8 @@ enum ShippingStatus: string
 {
     case CREATED = 'CREATED';
 
+    case AVAILABLE = 'AVAILABLE';
+
     case WAITING_LABEL = 'WAITING_LABEL';
 
     case LABEL_CREATED = 'LABEL_CREATED';
