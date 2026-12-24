@@ -39,7 +39,7 @@ final class FindSPBySellerAndStatusConfirmed
             'createdAt' => $item->getCreatedAt()?->format('d-m-Y'),
             'confirmationToken' => $item->getConfirmationToken(),
             'paymentNumber' => $item->getPaymentNumber(),
-            'shippingMethod' => $item->getShippingMethod(),
+            'shippingMethod' => $item->getShipment()?->getShippingMethodSelected(),
             
 
         ], $items);

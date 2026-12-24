@@ -572,6 +572,7 @@ final class OrderController extends AbstractController
         return
             $this->json([
                 'id' => $order->getId(),
+                'totalAmount' => $order->getTotalAmount(),
                 'sellerPayments' => $sellerPayments,
             ]);
         

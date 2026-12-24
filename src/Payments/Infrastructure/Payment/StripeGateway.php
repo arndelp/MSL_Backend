@@ -5,15 +5,19 @@ namespace App\Payments\Infrastructure\Payment;
 use Stripe\StripeClient;
 use App\Payments\Domain\Payment\StripeGatewayInterface;
 use App\Orders\Domain\Entity\Order;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class StripeGateway implements StripeGatewayInterface
 {
     private StripeClient $stripe;
 
     public function __construct(
-        StripeClient $stripe
+        StripeClient $stripe,
+        #[Autowire('%env(FRONTEND_URL)%')]
+        string $frontendUrl
     ) {
         $this->stripe = $stripe;
+        $this->frontendUrl = $frontendUrl;
     }
 
     public function createSession(Order $order): array
@@ -61,11 +65,50 @@ class StripeGateway implements StripeGatewayInterface
             ];
         }
 
+        // Ajout des frais de livraison de chaque vendeur
+        foreach ($order->getSellerPayments() as $sellerPayment) {
+
+            $shippingAmount = (int) $sellerPayment->getShippingAmount();
+
+            if ($shippingAmount > 0) {
+                $lineItems[] = [
+                    'price_data' => [
+                        'currency' => strtolower($order->getCurrency() ?? 'eur'),
+                        'product_data' => [
+                            'name' => 'Livraison',
+                        ],
+                        'unit_amount' => $shippingAmount,
+                    ],
+                    'quantity' => 1,
+                ];
+            }
+        }
+
         if (empty($lineItems)) {
             throw new \Exception(
                 'Impossible de créer la session Stripe : aucun article.'
             );
         }
+
+        $stripeTotal = 0;
+
+
+
+        foreach ($lineItems as $lineItem) {
+            $stripeTotal +=
+                $lineItem['price_data']['unit_amount']
+                * $lineItem['quantity'];
+        }
+
+        if ($stripeTotal !== (int) $order->getTotalAmount()) {
+            throw new \RuntimeException(
+                'Le montant des articles et livraisons ne correspond pas au total de la commande.'
+            );
+        }
+
+        //Création de la session Stripe
+
+      
 
         $session = $this->stripe->checkout->sessions->create([
             'payment_method_types' => ['card'],
@@ -78,11 +121,9 @@ class StripeGateway implements StripeGatewayInterface
                 'capture_method' => 'manual',
             ],
 
-            'success_url' =>
-                'http://localhost:5173/successPayment?session_id={CHECKOUT_SESSION_ID}',
+            'success_url' => $this-> frontendUrl . '/successPayment?session_id={CHECKOUT_SESSION_ID}',
 
-            'cancel_url' =>
-                'http://localhost:5173/cancelPayment?session_id={CHECKOUT_SESSION_ID}',
+            'cancel_url' => $this-> frontendUrl . '/cancelPayment?session_id={CHECKOUT_SESSION_ID}',
         ]);
 
         return [

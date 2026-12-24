@@ -8,7 +8,6 @@ use App\Orders\Application\Mapper\OrderMapper;
 use App\Orders\Domain\Repository\OrderRepositoryInterface;
 use App\Orders\Domain\Repository\OrderItemRepositoryInterface;
 use App\SellerPayments\Domain\Repository\ShippingRateRepositoryInterface;
-use App\Payments\Application\UseCase\CreateStripeSession;
 use Symfony\Bundle\SecurityBundle\Security;
 use App\SellerPayments\Domain\Entity\SellerPayment;
 use App\SellerPayments\Domain\Entity\Shipment;
@@ -25,8 +24,7 @@ final class RecordOrderByApi
         private OrderRepositoryInterface $orderRepository,
         private OrderMapper $orderMapper,
         private OrderItemMapper $orderItemMapper,
-        private OrderItemRepositoryInterface $orderItemRepository,
-        private CreateStripeSession $createStripeSession,
+        private OrderItemRepositoryInterface $orderItemRepository,       
         private Security $security,
         private ShippingRateRepositoryInterface $shippingRateRepository
     ) {
@@ -161,24 +159,26 @@ final class RecordOrderByApi
                 $subtotal += (int) $orderItem->getUnitPrice() * (int) $orderItem->getQuantity();
             }
             
-            // Livraison temporairement à 0.                  
+            // Livraison temporairement à 0.       
+            // Elle sera renseignée lors de la validation du mode de livraison.           
             $shippingAmount = 0;
 
             // Total vendeur
             $totalAmount = $subtotal + $shippingAmount;
 
 
-            /*
-            ! Commission plateforme. Pour l'instant 12 %.                          
+           /*
+                ! Commission plateforme : 12 % du prix des livres uniquement.
+                ! Les frais de livraison ne sont pas soumis à commission.
             */
-            $platformFee = (int) round($totalAmount * 0.12);
+            $platformFee = (int) round($subtotal * 0.12);
 
 
             // Montant revenant au vendeur.  (total - commission plateforme - frais de livraison)          
-            $sellerAmount = $totalAmount - $platformFee - $shippingAmount;
+            $sellerAmount = $subtotal - $platformFee;
 
 
-            ///////////// Création du SellerPayment////////////////////
+            // Création du SellerPayment
             $sellerPayment = new SellerPayment();
 
             $sellerPayment->setSeller($seller);
@@ -220,11 +220,7 @@ final class RecordOrderByApi
 
             $sellerPayment->setCurrency(
                 $order->getCurrency() ?? 'EUR'
-            );
-
-            // $sellerPayment->setShippingStatus(
-            //     ShippingStatus::WAITING_LABEL
-            // );
+            );            
 
             $sellerPayment->setCreatedAt(
                 new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'))
@@ -295,27 +291,7 @@ final class RecordOrderByApi
 
 
 
-        // ! Création de la session Stripe
-
-        /*
-        * 7)  Stripe : création d'une seule session CheckoutSesion pour la commande globale
-        */        
-
-        // $session = $this->createStripeSession->execute($order);
-
-        // $order->setStripeSessionId(
-        //     $session['stripe_session_id']
-        // );
-
-        /*
-
-        /*
-        * 9) Réponse
-        */
-        // return [
-        //     'url' => $session['url']
-        // ];
-
+      
 
     }
 }

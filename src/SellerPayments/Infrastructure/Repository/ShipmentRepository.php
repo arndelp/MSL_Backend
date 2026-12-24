@@ -20,8 +20,4 @@ class ShipmentRepository extends ServiceEntityRepository implements ShipmentRepo
         $em->persist($shipment);
         $em->flush();
     }
-
-  
-
-
 }

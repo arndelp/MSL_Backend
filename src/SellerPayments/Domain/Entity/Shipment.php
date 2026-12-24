@@ -106,7 +106,7 @@ class Shipment
     #[ORM\Column(enumType: ShippingMethod::class, nullable: true)]
     private ?ShippingMethod $shipping_method_selected = null;
 
-    #[ORM\Column(length: 20, nullable: true)]
+    #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $created_at = null;
 
     #[ORM\Column(nullable: true)]

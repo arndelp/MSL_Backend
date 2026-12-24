@@ -424,6 +424,12 @@ final class SellerPaymentController extends AbstractController
             $sellerId = (int) $sellerId;
 
             // Vérification de la méthode de livraison.
+            if (!is_string($method)) {
+                return new JsonResponse([
+                    'error' => 'Méthode de livraison invalide.',
+                ], 400);
+            }
+
             try {
                 $shippingMethod = ShippingMethod::from($method);
             } catch (\ValueError $e) {

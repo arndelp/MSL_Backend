@@ -13,3 +13,8 @@ stripe_connect_check:
     controller: App\Payments\UI\Controller\StripeConnectController::returnFromStripe
     methods: GET
 
+stripe_checkout_create_session:
+    path: /api/order/{id}/stripe-session
+    controller: App\Payments\UI\Controller\StripeCheckoutController::createSession
+    methods: [POST]
+

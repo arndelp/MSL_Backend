@@ -10,6 +10,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 
+// Évènements envoyés par Stripe
+
 final class StripeWebhookController extends AbstractController
 {
     public function __construct(

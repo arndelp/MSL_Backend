@@ -11,6 +11,8 @@ use App\Payments\Application\UseCase\CheckStripeConnectOnboarding;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
+// Controlleur d'onBoarding des vendeurs
+
 final class StripeConnectController
 {
     public function __construct(
