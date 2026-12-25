@@ -91,7 +91,7 @@ class SellerPaymentRepository extends  ServiceEntityRepository implements Seller
                     'status' => SellerPaymentStatus::SHIPPED
                 ],
                 [
-                    'updated_at' => 'DESC'
+                    'created_at' => 'DESC'
                 ]
             );
     }

@@ -17,6 +17,8 @@ final class StripeCheckoutController extends AbstractController
         LoggerInterface $logger,
     ): JsonResponse {
 
+
+       // Création de la session de paiement 
         try {
             $result = $createOrderStripeSession->execute($id);
 

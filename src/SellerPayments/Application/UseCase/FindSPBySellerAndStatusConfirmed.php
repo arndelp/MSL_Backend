@@ -15,34 +15,46 @@ final class FindSPBySellerAndStatusConfirmed
     {
         $items = $this->repository->findBySellerAndStatusConfirmed($seller);
 
-        $data = array_map(fn($item) => [
-            'id' => $item->getId(),
-            //pour envoyer une collection
-            'books' => $item->getOrder()->getOrderItems()
-                ->filter(
-                    fn($orderItem) => $orderItem->getSeller()?->getId() === $seller->getId()
-                )
-                ->map(fn($orderItem) => [
-                    'title' => $orderItem->getBook()->getTitle(),
-                    'quantity' => $orderItem->getQuantity(),
-                    'format' => $orderItem->getBook()->getFormat()?->value,
-                    'coverUrl' => $orderItem->getBook()->getCoverUrl(),
-                ])
-                ->toArray(),
-            'shippingFirstname' => $item->getOrder()->getShippingFirstname(),
-            'shippingLastname' => $item->getOrder()->getShippingLastname(),
-            'shippingAddressLine1' => $item->getOrder()->getShippingAddressLine1(),
-            'shippingAddressLine2' => $item->getOrder()?->getShippingAddressLine2(),
-            'shippingPostalCode' => $item->getOrder()->getShippingPostalCode(),
-            'shippingCity' => $item->getOrder()->getShippingCity(),
-            'shippingCountry' => $item->getOrder()->getShippingCountry(),
-            'createdAt' => $item->getCreatedAt()?->format('d-m-Y'),
-            'confirmationToken' => $item->getConfirmationToken(),
-            'paymentNumber' => $item->getPaymentNumber(),
-            'shippingMethod' => $item->getShipment()?->getShippingMethodSelected(),
-            
+        $data = array_map(function ($item) use ($seller) {
 
-        ], $items);
+            $dataAddress = [
+                'shippingFirstname' => $item->getShipment()?->getShippingFirstname(),
+                'shippingLastname' => $item->getShipment()?->getShippingLastname(),
+                'shippingAddressLine1' => $item->getShipment()?->getShippingAddressLine1(),
+                'shippingAddressLine2' => $item->getShipment()?->getShippingAddressLine2(),
+                'shippingPostalCode' => $item->getShipment()?->getShippingPostalCode(),
+                'shippingCity' => $item->getShipment()?->getShippingCity(),
+                'shippingCountry' => $item->getShipment()?->getShippingCountry(),
+                'relayPointCode' => $item->getShipment()?->getRelayPointCode(),
+                'relayPointName' => $item->getShipment()?->getRelayPointName(),
+                'relayPointAddress' => $item->getShipment()?->getRelayPointAddress(),
+                'relayPointPostalCode' => $item->getShipment()?->getRelayPointPostalCode(),
+                'relayPointCity' => $item->getShipment()?->getRelayPointCity(),
+                'relayPointCountry' => $item->getShipment()?->getRelayPointCountry(),
+                'createdAt' => $item->getCreatedAt()?->format('d-m-Y'),
+                'paymentNumber' => $item->getPaymentNumber(),
+                'shippingMethod' => $item->getShipment()?->getShippingMethodSelected()?->value,
+            ];
+
+            return [
+                'id' => $item->getId(),
+
+                'books' => $item->getOrder()->getOrderItems()
+                    ->filter(
+                        fn($orderItem) => $orderItem->getSeller()?->getId() === $seller->getId()
+                    )
+                    ->map(fn($orderItem) => [
+                        'title' => $orderItem->getBook()->getTitle(),
+                        'quantity' => $orderItem->getQuantity(),
+                        'format' => $orderItem->getBook()->getFormat()?->value,
+                        'coverUrl' => $orderItem->getBook()->getCoverUrl(),
+                    ])
+                    ->toArray(),
+
+                ...$dataAddress,
+            ];
+
+        }, $items);
 
         return $data;
     }

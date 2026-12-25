@@ -414,10 +414,13 @@ class Shipment
     {
         return !empty(trim($this->shipping_firstname ?? ''))
             && !empty(trim($this->shipping_lastname ?? ''))
+            && !empty(trim($this->relay_point_code ?? ''))
             && !empty(trim($this->relay_point_name ?? ''))
             && !empty(trim($this->relay_point_address ?? ''))
             && !empty(trim($this->relay_point_postal_code ?? ''))
-            && !empty(trim($this->relay_point_city ?? ''));
+            && !empty(trim($this->relay_point_city ?? ''))
+            && !empty(trim($this->relay_point_country ?? ''));
+
            
 
     }
